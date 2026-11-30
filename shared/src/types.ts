@@ -19,8 +19,19 @@ interface ProviderResultBase {
 
 export interface PlaceResult extends ProviderResultBase {
   type: string; // OSM value, e.g. "museum"
+  // Geographic extent [south, north, west, east] when the provider supplies one
+  // (Nominatim boundingbox). Lets the map fit a city vs a country to the right zoom.
+  bbox?: [number, number, number, number];
 }
 
 export interface NearbyResult extends ProviderResultBase {
   distance: number; // metres from the anchor
+}
+
+// A place-to-go suggestion for the "Where to?" destination autocomplete:
+// a city with its country ("Seoul, South Korea"), or just a country/region.
+export interface DestinationResult {
+  label: string; // the text stored as the trip destination
+  lat: number;
+  lon: number;
 }

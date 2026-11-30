@@ -3,6 +3,14 @@ import userEvent from "@testing-library/user-event";
 import { CreateTripForm } from "./CreateTripForm";
 
 describe("CreateTripForm", () => {
+  // The destination autocomplete fires a fetch; keep it empty + deterministic.
+  beforeEach(() => {
+    global.fetch = jest
+      .fn()
+      .mockResolvedValue({ ok: true, json: async () => [] }) as unknown as typeof fetch;
+  });
+  afterEach(() => jest.restoreAllMocks());
+
   it("shows a validation error when destination is empty on submit", async () => {
     render(<CreateTripForm onSubmit={jest.fn()} />);
     await userEvent.click(screen.getByRole("button", { name: /start planning/i }));

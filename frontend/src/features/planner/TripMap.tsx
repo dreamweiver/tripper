@@ -35,14 +35,15 @@ function numberedIcon(n: number): L.DivIcon {
 }
 
 // Imperatively keeps the viewport in sync with the current stops: fit to the
-// pins when there are any, otherwise centre on the geocoded destination. Runs
-// inside <MapContainer> so it can grab the Leaflet map via useMap().
+// pins when there are any, otherwise fit the geocoded destination's extent (its
+// bounding box, so a city vs a country lands at the right zoom), falling back to
+// a point view. Runs inside <MapContainer> so it can grab the map via useMap().
 function MapController({
   stops,
-  destCenter,
+  dest,
 }: {
   stops: MapStop[];
-  destCenter: [number, number] | null;
+  dest: { center: [number, number]; bbox?: [number, number, number, number] } | null;
 }) {
   const map = useMap();
   // Fit the viewport to the current stops (or destination). We invalidateSize
@@ -54,10 +55,17 @@ function MapController({
     if (stops.length > 0) {
       const bounds = L.latLngBounds(stops.map((s) => [s.lat, s.lon] as [number, number]));
       map.fitBounds(bounds, { padding: [48, 48], maxZoom: 15 });
-    } else if (destCenter) {
-      map.setView(destCenter, 12);
+    } else if (dest?.bbox) {
+      // boundingbox is [south, north, west, east] → SW + NE corners.
+      const [south, north, west, east] = dest.bbox;
+      map.fitBounds(
+        L.latLngBounds([south, west], [north, east]),
+        { padding: [36, 36], maxZoom: 13 }, // cap so a tiny city box doesn't over-zoom
+      );
+    } else if (dest) {
+      map.setView(dest.center, 12);
     }
-  }, [map, stops, destCenter]);
+  }, [map, stops, dest]);
 
   // Re-fit on mount and whenever the stops (day change) or destination change.
   useEffect(() => {
@@ -77,15 +85,24 @@ function MapController({
 
 export function TripMap({ stops, destination }: TripMapProps) {
   // Geocode the destination once, only while the open day has nothing to plot,
-  // so the map still shows the right city instead of a blank world view.
-  const [destCenter, setDestCenter] = useState<[number, number] | null>(null);
+  // so the map still shows the right city/country instead of a blank world view.
+  // We keep the bounding box too so the controller can fit its extent.
+  const [dest, setDest] = useState<{
+    center: [number, number];
+    bbox?: [number, number, number, number];
+  } | null>(null);
   useEffect(() => {
     if (stops.length > 0) return;
     let cancelled = false;
     void (async () => {
       try {
         const [origin] = await fetchSearch(destination);
-        if (!cancelled && origin) setDestCenter([origin.lat, origin.lon]);
+        if (!cancelled && origin) {
+          setDest({
+            center: [origin.lat, origin.lon],
+            ...(origin.bbox ? { bbox: origin.bbox } : {}),
+          });
+        }
       } catch {
         // Non-fatal: without a centre the map just shows a wide default view.
       }
@@ -99,7 +116,7 @@ export function TripMap({ stops, destination }: TripMapProps) {
   // view. MapController refines this to a fitted bounds once mounted.
   const initial = useMemo<{ center: [number, number]; zoom: number }>(() => {
     if (stops[0]) return { center: [stops[0].lat, stops[0].lon], zoom: 13 };
-    if (destCenter) return { center: destCenter, zoom: 12 };
+    if (dest) return { center: dest.center, zoom: 12 };
     return { center: [20, 0], zoom: 2 };
     // Only the mount-time value matters; live updates go through MapController.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -124,7 +141,7 @@ export function TripMap({ stops, destination }: TripMapProps) {
             </Popup>
           </Marker>
         ))}
-        <MapController stops={stops} destCenter={destCenter} />
+        <MapController stops={stops} dest={dest} />
       </MapContainer>
     </div>
   );

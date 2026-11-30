@@ -23,14 +23,26 @@ const dayIndicesFor = (tripId: string) =>
     .map((e) => e.dayIndex);
 
 describe("setTripDates", () => {
-  it("keeps events on their calendar date when the range shifts", () => {
-    const trip = useTripStore.getState().addTrip(input);
-    const p = addPlace(trip.id, 1, "Kinkaku-ji"); // Jan 02
+  it("keeps events on their day number when the dates move", () => {
+    const trip = useTripStore.getState().addTrip(input); // 3 days
+    const p = addPlace(trip.id, 1, "Kinkaku-ji"); // Day 2
 
-    // Shift start one day earlier: Jan 02 is now dayIndex 2.
-    useTripStore.getState().setTripDates(trip.id, "2998-12-31", "2999-01-03");
+    // Move the whole trip to a non-overlapping window: Day 2 stays Day 2.
+    useTripStore.getState().setTripDates(trip.id, "2999-06-10", "2999-06-12");
     const moved = useTripStore.getState().events.find((e) => e.id === p.id);
-    expect(moved?.dayIndex).toBe(2);
+    expect(moved?.dayIndex).toBe(1);
+  });
+
+  it("retains the whole itinerary when the dates shift to a new window", () => {
+    const trip = useTripStore.getState().addTrip(input); // 3 days
+    const a = addPlace(trip.id, 0, "Gion");
+    const b = addPlace(trip.id, 2, "Arashiyama");
+
+    // Same length, completely different month — nothing should be dropped.
+    useTripStore.getState().setTripDates(trip.id, "2999-09-01", "2999-09-03");
+    const events = useTripStore.getState().events;
+    expect(events.find((e) => e.id === a.id)?.dayIndex).toBe(0);
+    expect(events.find((e) => e.id === b.id)?.dayIndex).toBe(2);
   });
 
   it("drops events that fall outside a shrunk range", () => {

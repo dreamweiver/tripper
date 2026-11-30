@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import type { DateRange } from "react-day-picker";
 import { Trash2 } from "lucide-react";
-import { tripDayCount, addDays, daysBetween, type Trip } from "@tripper/shared";
+import { tripDayCount, type Trip } from "@tripper/shared";
 import { Calendar } from "../../components/ui/calendar";
 import { Button } from "../../components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "../../components/ui/dialog";
@@ -14,6 +14,8 @@ interface EditTripModalProps {
   days: PlannerDay[];
   open: boolean;
   onClose: () => void;
+  // Called after the date range is saved (host closes the modal + shows a notice).
+  onSaved: () => void;
 }
 
 // Local YYYY-MM-DD (never toISOString(), which is UTC and can shift the day).
@@ -36,7 +38,7 @@ const placesOnDay = (day: PlannerDay | undefined) =>
 // Trip editor: change the date range (via a range calendar) and delete
 // individual days. Deleting or trimming a day that holds real places asks for
 // confirmation first; empty days go straight away.
-export function EditTripModal({ trip, days, open, onClose }: EditTripModalProps) {
+export function EditTripModal({ trip, days, open, onClose, onSaved }: EditTripModalProps) {
   const setTripDates = useTripStore((s) => s.setTripDates);
   const deleteDay = useTripStore((s) => s.deleteDay);
 
@@ -44,8 +46,6 @@ export function EditTripModal({ trip, days, open, onClose }: EditTripModalProps)
     from: parseLocal(trip.startDate),
     to: parseLocal(trip.endDate),
   }));
-  // Number of place-stops that a pending action would drop (0 = no warning showing).
-  const [datesWarning, setDatesWarning] = useState(0);
   const [confirmDay, setConfirmDay] = useState<number | null>(null);
 
   // Re-seed local state when the modal opens or the trip's range changes (e.g.
@@ -56,7 +56,6 @@ export function EditTripModal({ trip, days, open, onClose }: EditTripModalProps)
   if (seed.start !== trip.startDate || seed.end !== trip.endDate || seed.open !== open) {
     setSeed({ start: trip.startDate, end: trip.endDate, open });
     setRange({ from: parseLocal(trip.startDate), to: parseLocal(trip.endDate) });
-    setDatesWarning(0);
     setConfirmDay(null);
   }
 
@@ -68,19 +67,27 @@ export function EditTripModal({ trip, days, open, onClose }: EditTripModalProps)
   const rangeChanged = rangeStart !== trip.startDate || rangeEnd !== trip.endDate;
   const newCount = rangeReady ? tripDayCount(rangeStart!, rangeEnd!) : 0;
 
-  const applyDates = (force: boolean) => {
+  // Live preview of the place-stops the selected range would drop, and on which
+  // of the trip's current days they sit. Events keep their day number, so stops
+  // are lost only when the range shrinks and trims days off the end.
+  const dropped = useMemo(() => {
+    if (!rangeReady) return { count: 0, days: [] as number[] };
+    const outside = allEvents.filter((e) => e.kind === "place" && e.dayIndex >= newCount);
+    // Distinct current day numbers (1-based) losing stops, ascending.
+    const days = [...new Set(outside.map((e) => e.dayIndex + 1))].sort((a, b) => a - b);
+    return { count: outside.length, days };
+  }, [rangeReady, newCount, allEvents]);
+
+  // "Day 4" / "Days 4 and 5" / "Days 4, 5 and 6".
+  const droppedDaysLabel =
+    dropped.days.length === 1
+      ? `Day ${dropped.days[0]}`
+      : `Days ${dropped.days.slice(0, -1).join(", ")} and ${dropped.days[dropped.days.length - 1]}`;
+
+  const applyDates = () => {
     if (!rangeReady) return;
-    const droppedPlaces = allEvents.filter((e) => {
-      if (e.kind !== "place") return false;
-      const idx = daysBetween(rangeStart!, addDays(trip.startDate, e.dayIndex));
-      return idx < 0 || idx >= newCount;
-    }).length;
-    if (droppedPlaces > 0 && !force) {
-      setDatesWarning(droppedPlaces);
-      return;
-    }
     setTripDates(trip.id, rangeStart!, rangeEnd!);
-    setDatesWarning(0);
+    onSaved();
   };
 
   const requestDeleteDay = (dayIndex: number) => {
@@ -113,9 +120,12 @@ export function EditTripModal({ trip, days, open, onClose }: EditTripModalProps)
             <Calendar
               mode="range"
               selected={range}
-              onSelect={(r) => {
-                setRange(r);
-                setDatesWarning(0);
+              onSelect={(next, triggerDate) => {
+                // react-day-picker v9 keeps both endpoints "live": once a full
+                // range exists, clicking another day just drags an endpoint, so
+                // the start date feels un-selectable. Treat a click on a complete
+                // range as the start of a fresh range at the clicked day instead.
+                setRange(range?.from && range?.to ? { from: triggerDate, to: undefined } : next);
               }}
               disabled={{ before: new Date() }}
               aria-label="Trip dates"
@@ -126,22 +136,23 @@ export function EditTripModal({ trip, days, open, onClose }: EditTripModalProps)
               {newCount} {newCount === 1 ? "day" : "days"} selected
             </p>
           )}
-          {datesWarning > 0 && (
+          {dropped.count > 0 && (
             <p
               role="alert"
               className="rounded-md bg-amber-100 px-3 py-2 text-sm font-medium text-amber-800"
             >
-              ⚠ This removes {datesWarning} planned {datesWarning === 1 ? "stop" : "stops"}. Save
-              anyway?
+              ⚠ These dates drop {droppedDaysLabel}, permanently deleting{" "}
+              {dropped.count === 1 ? "1 planned stop" : `${dropped.count} planned stops`} there.
+              This can’t be undone.
             </p>
           )}
           <div className="flex justify-end">
             <Button
               className="bg-teal text-teal-foreground hover:bg-teal/90"
               disabled={!rangeReady || !rangeChanged}
-              onClick={() => applyDates(datesWarning > 0)}
+              onClick={applyDates}
             >
-              {datesWarning > 0 ? "Save anyway" : "Save dates"}
+              {dropped.count > 0 ? "Save anyway" : "Save dates"}
             </Button>
           </div>
         </section>

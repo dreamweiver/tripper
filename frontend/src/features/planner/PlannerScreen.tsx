@@ -28,6 +28,14 @@ export function PlannerScreen() {
   if (dayCount > 0 && openDayIndex > dayCount - 1) setOpenDayIndex(dayCount - 1);
   // Trip options menu → Edit modal.
   const [editOpen, setEditOpen] = useState(false);
+  // Transient success banner (e.g. after saving trip dates); auto-dismisses.
+  // Keyed by id so repeated saves of the same message re-trigger the timer.
+  const [notice, setNotice] = useState<{ id: number; text: string } | null>(null);
+  useEffect(() => {
+    if (!notice) return;
+    const t = setTimeout(() => setNotice(null), 3000);
+    return () => clearTimeout(t);
+  }, [notice]);
 
   // One wrapper ref per day so the top progress bar can scroll a day into view.
   const dayRefs = useRef<Array<HTMLDivElement | null>>([]);
@@ -149,7 +157,27 @@ export function PlannerScreen() {
         />
       </div>
       <PrintItinerary trip={trip} days={days} className="hidden print:block" />
-      <EditTripModal trip={trip} days={days} open={editOpen} onClose={() => setEditOpen(false)} />
+      <EditTripModal
+        trip={trip}
+        days={days}
+        open={editOpen}
+        onClose={() => setEditOpen(false)}
+        onSaved={() => {
+          setEditOpen(false);
+          setNotice({ id: Date.now(), text: "Trip dates updated" });
+        }}
+      />
+      {notice && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed inset-x-0 bottom-5 z-50 flex justify-center px-4 print:hidden"
+        >
+          <div className="rounded-full bg-slate-900/90 px-4 py-2 text-sm font-medium text-white shadow-lg backdrop-blur-sm">
+            ✓ {notice.text}
+          </div>
+        </div>
+      )}
     </>
   );
 }
