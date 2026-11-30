@@ -1,7 +1,31 @@
 import { useTripStore } from "./tripStore";
 
 beforeEach(() => {
-  useTripStore.setState({ trips: [], events: [] });
+  useTripStore.setState({ trips: [], events: [], legModes: {} });
+});
+
+test("removeEvent prunes leg modes referencing the deleted stop", () => {
+  const a = useTripStore
+    .getState()
+    .addEvent({ tripId: "t1", dayIndex: 0, kind: "place", title: "A", notes: [] });
+  const b = useTripStore
+    .getState()
+    .addEvent({ tripId: "t1", dayIndex: 0, kind: "place", title: "B", notes: [] });
+  const c = useTripStore
+    .getState()
+    .addEvent({ tripId: "t1", dayIndex: 0, kind: "place", title: "C", notes: [] });
+
+  useTripStore.getState().setLegMode(`${a.id}>${b.id}`, "taxi");
+  useTripStore.getState().setLegMode(`${b.id}>${c.id}`, "cycle");
+
+  // Deleting B removes both legs that touch it, but leaves others intact.
+  useTripStore.getState().setLegMode(`${a.id}>${c.id}`, "walk");
+  useTripStore.getState().removeEvent(b.id);
+
+  const { legModes } = useTripStore.getState();
+  expect(legModes[`${a.id}>${b.id}`]).toBeUndefined();
+  expect(legModes[`${b.id}>${c.id}`]).toBeUndefined();
+  expect(legModes[`${a.id}>${c.id}`]).toBe("walk");
 });
 
 test("seedMealsForTrip seeds three meals per day only once", () => {

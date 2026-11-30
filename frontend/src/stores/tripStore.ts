@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import type { Trip, TripInput, TimelineEvent } from "@tripper/shared";
+import type { Trip, TripInput, TimelineEvent, TravelMode } from "@tripper/shared";
 import { seedMeals, insertOrder, tripDayCount, addDays } from "@tripper/shared";
 
 type NewEvent = Omit<TimelineEvent, "id" | "order"> & { order?: number };
@@ -9,6 +9,9 @@ type InsertEvent = Omit<TimelineEvent, "id" | "order" | "tripId" | "dayIndex">;
 interface TripState {
   trips: Trip[];
   events: TimelineEvent[];
+  // Chosen travel mode per leg, keyed by `${fromStopId}>${toStopId}`. Absent =
+  // use the distance-based default. Persisted with the trip data.
+  legModes: Record<string, TravelMode>;
   addTrip: (input: TripInput) => Trip;
   removeTrip: (id: string) => void;
   setTripImage: (id: string, imageUrl: string) => void;
@@ -36,9 +39,29 @@ interface TripState {
   setEventImage: (id: string, imageUrl: string) => void;
   setEventDescription: (id: string, description: string) => void;
   removeEvent: (id: string) => void;
+  /** Set the travel mode for a leg (key `${fromStopId}>${toStopId}`). */
+  setLegMode: (key: string, mode: TravelMode) => void;
 }
 
 export const TRIP_STORE_VERSION = 3;
+
+// Drop leg-mode entries whose endpoints are no longer in `events` (a stop was
+// deleted). Returns the same object when nothing changed so subscribers to
+// legModes don't re-render needlessly.
+function pruneLegModes(
+  legModes: Record<string, TravelMode>,
+  events: TimelineEvent[],
+): Record<string, TravelMode> {
+  const ids = new Set(events.map((e) => e.id));
+  const next: Record<string, TravelMode> = {};
+  let changed = false;
+  for (const [key, mode] of Object.entries(legModes)) {
+    const [fromId, toId] = key.split(">");
+    if (fromId && toId && ids.has(fromId) && ids.has(toId)) next[key] = mode;
+    else changed = true;
+  }
+  return changed ? next : legModes;
+}
 
 /**
  * Persist migration. v3 drops cached low-res image URLs (small ~330px Wikipedia
@@ -62,6 +85,7 @@ export const useTripStore = create<TripState>()(
     (set, get) => ({
       trips: [],
       events: [],
+      legModes: {},
       addTrip: (input) => {
         const trip: Trip = {
           ...input,
@@ -72,10 +96,14 @@ export const useTripStore = create<TripState>()(
         return trip;
       },
       removeTrip: (id) =>
-        set((s) => ({
-          trips: s.trips.filter((t) => t.id !== id),
-          events: s.events.filter((e) => e.tripId !== id),
-        })),
+        set((s) => {
+          const events = s.events.filter((e) => e.tripId !== id);
+          return {
+            trips: s.trips.filter((t) => t.id !== id),
+            events,
+            legModes: pruneLegModes(s.legModes, events),
+          };
+        }),
       setTripImage: (id, imageUrl) =>
         set((s) => ({ trips: s.trips.map((t) => (t.id === id ? { ...t, imageUrl } : t)) })),
 
@@ -94,9 +122,11 @@ export const useTripStore = create<TripState>()(
           for (let d = 0; d < newCount; d++) {
             if (!present.has(d)) seeded.push(...seedMeals(id, d));
           }
+          const events = [...kept, ...seeded];
           return {
             trips: s.trips.map((t) => (t.id === id ? { ...t, startDate, endDate } : t)),
-            events: [...kept, ...seeded],
+            events,
+            legModes: pruneLegModes(s.legModes, events),
           };
         }),
 
@@ -116,6 +146,7 @@ export const useTripStore = create<TripState>()(
           return {
             trips: s.trips.map((t) => (t.id === id ? { ...t, endDate } : t)),
             events,
+            legModes: pruneLegModes(s.legModes, events),
           };
         }),
 
@@ -166,7 +197,12 @@ export const useTripStore = create<TripState>()(
         set((s) => ({ events: s.events.map((e) => (e.id === id ? { ...e, imageUrl } : e)) })),
       setEventDescription: (id, description) =>
         set((s) => ({ events: s.events.map((e) => (e.id === id ? { ...e, description } : e)) })),
-      removeEvent: (id) => set((s) => ({ events: s.events.filter((e) => e.id !== id) })),
+      removeEvent: (id) =>
+        set((s) => {
+          const events = s.events.filter((e) => e.id !== id);
+          return { events, legModes: pruneLegModes(s.legModes, events) };
+        }),
+      setLegMode: (key, mode) => set((s) => ({ legModes: { ...s.legModes, [key]: mode } })),
     }),
     {
       name: "tripper.trips",

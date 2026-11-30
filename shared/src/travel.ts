@@ -1,10 +1,8 @@
-export type TravelMode = "walk" | "taxi";
+export type TravelMode = "walk" | "cycle" | "taxi";
 
-export interface TravelLeg {
-  mode: TravelMode;
-  km: number;
-  minutes: number;
-}
+// Modes offered in the switcher, in display order. (Bus/transit isn't available
+// on free OSM routing, so it's not included.)
+export const TRAVEL_MODES: readonly TravelMode[] = ["walk", "cycle", "taxi"] as const;
 
 // Real road route between two stops, as returned by the backend /api/route proxy.
 export interface RouteResult {
@@ -30,27 +28,31 @@ export function haversineKm(a: Coord, b: Coord): number {
   return 2 * EARTH_RADIUS_KM * Math.asin(Math.sqrt(h));
 }
 
-// Short hops are shown as a walk; beyond this, as a taxi. (A taxi is always
+// Short hops default to walking; beyond this, to a taxi. (A taxi is always
 // faster per km, so "least time" alone would never pick walking — we use a
-// practical distance threshold instead, then show that mode's real duration.)
+// practical distance threshold, then let the user switch modes.)
 const WALK_MAX_KM = 1.5;
-const WALK_KMH = 5;
-const TAXI_KMH = 28; // fallback-only average when no routed duration is available
+const SPEED_KMH: Record<"walk" | "cycle", number> = { walk: 5, cycle: 15 };
+const TAXI_FALLBACK_KMH = 28; // used only when no routed duration is available
 
-// Build a display leg from a known road distance (km) and driving time (minutes).
-// Walk time is derived from the real road distance at walking speed.
-export function legFor(km: number, carMinutes: number): TravelLeg {
-  const walkMinutes = Math.max(1, Math.round((km / WALK_KMH) * 60));
-  const mode: TravelMode = km <= WALK_MAX_KM ? "walk" : "taxi";
-  return { mode, km, minutes: mode === "walk" ? walkMinutes : Math.max(1, Math.round(carMinutes)) };
+// The mode shown by default for a given road distance.
+export function autoMode(km: number): TravelMode {
+  return km <= WALK_MAX_KM ? "walk" : "taxi";
+}
+
+// Travel time (minutes) for a mode on a given route. Walk/cycle are derived from
+// the real road distance; taxi uses OSRM's driving duration.
+export function minutesForMode(mode: TravelMode, route: RouteResult): number {
+  if (mode === "taxi") return Math.max(1, Math.round(route.carMinutes));
+  return Math.max(1, Math.round((route.km / SPEED_KMH[mode]) * 60));
 }
 
 // Offline fallback used when the routing proxy is unavailable: straight-line
 // distance with a rough driving speed. Returns null when a coordinate is missing.
-export function estimateLeg(a?: Coord, b?: Coord): TravelLeg | null {
+export function estimateRoute(a?: Coord, b?: Coord): RouteResult | null {
   if (!a || !b) return null;
   const km = haversineKm(a, b);
-  return legFor(km, (km / TAXI_KMH) * 60);
+  return { km, carMinutes: (km / TAXI_FALLBACK_KMH) * 60 };
 }
 
 // "0.9 km" / "12 km" for display.
