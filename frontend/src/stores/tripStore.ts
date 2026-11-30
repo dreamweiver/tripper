@@ -1,7 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { Trip, TripInput, TimelineEvent } from "@tripper/shared";
-import { seedMeals, insertOrder, tripDayCount, addDays, daysBetween } from "@tripper/shared";
+import { seedMeals, insertOrder, tripDayCount, addDays } from "@tripper/shared";
 
 type NewEvent = Omit<TimelineEvent, "id" | "order"> & { order?: number };
 type InsertEvent = Omit<TimelineEvent, "id" | "order" | "tripId" | "dayIndex">;
@@ -13,9 +13,10 @@ interface TripState {
   removeTrip: (id: string) => void;
   setTripImage: (id: string, imageUrl: string) => void;
   /**
-   * Change the trip's date range. Events keep their calendar date (start + dayIndex):
-   * they reflow to new day indices, and any that fall outside the new range are dropped.
-   * Newly-added days that end up empty get their meal anchors seeded.
+   * Change the trip's date range. Events keep their day number (Day 1 stays Day 1
+   * under the new dates), so the itinerary is retained even when the dates move to
+   * a different window. Only days trimmed off the end of a shorter range (dayIndex
+   * past the new day count) are dropped; newly-added empty days get meal anchors.
    */
   setTripDates: (id: string, startDate: string, endDate: string) => void;
   /** Delete one day: remove its events, shift later days down by one, and shrink the range. */
@@ -82,19 +83,11 @@ export const useTripStore = create<TripState>()(
         set((s) => {
           const trip = s.trips.find((t) => t.id === id);
           if (!trip) return {};
-          const oldStart = trip.startDate;
           const newCount = tripDayCount(startDate, endDate);
-          // Reflow this trip's events by calendar date; keep the rest untouched.
-          const kept: TimelineEvent[] = [];
-          for (const e of s.events) {
-            if (e.tripId !== id) {
-              kept.push(e);
-              continue;
-            }
-            const idx = daysBetween(startDate, addDays(oldStart, e.dayIndex));
-            if (idx >= 0 && idx < newCount) kept.push({ ...e, dayIndex: idx });
-            // Events outside the new range are dropped (their day was trimmed away).
-          }
+          // Keep events on their day number; only drop days trimmed off the end
+          // (dayIndex past the new count). The itinerary is retained regardless of
+          // where the new dates land on the calendar.
+          const kept = s.events.filter((e) => e.tripId !== id || e.dayIndex < newCount);
           // Seed meal anchors for any day that ended up with no events.
           const present = new Set(kept.filter((e) => e.tripId === id).map((e) => e.dayIndex));
           const seeded: TimelineEvent[] = [];

@@ -1,6 +1,7 @@
 import express, { type Express } from "express";
 import { searchRouter } from "./routes/search.js";
 import { nearbyRouter } from "./routes/nearby.js";
+import { destinationsRouter } from "./routes/destinations.js";
 
 // App factory (not a running server) so tests can mount it without a port.
 export function createApp(): Express {
@@ -10,5 +11,6 @@ export function createApp(): Express {
   });
   app.use("/api/search", searchRouter());
   app.use("/api/nearby", nearbyRouter());
+  app.use("/api/destinations", destinationsRouter());
   return app;
 }

@@ -8,6 +8,7 @@ interface NominatimRow {
   lon: string;
   category?: string;
   type?: string;
+  boundingbox?: [string, string, string, string]; // [south, north, west, east] (strings)
 }
 
 const ENDPOINT = "https://nominatim.openstreetmap.org/search";
@@ -79,6 +80,13 @@ export async function searchPlaces(
     // local-language result also shows its English equivalent without replacing it.
     const en = r.namedetails?.["name:en"]?.trim() || r.namedetails?.["int_name"]?.trim();
     const nameEn = en && en !== name ? en : undefined;
+    // Pass Nominatim's bounding box through as numbers, when all four are valid,
+    // so the map can fit the destination's extent (city vs country) on its own.
+    const bb = r.boundingbox?.map(Number);
+    const bbox =
+      bb && bb.length === 4 && bb.every(Number.isFinite)
+        ? ([bb[0], bb[1], bb[2], bb[3]] as [number, number, number, number])
+        : undefined;
     return {
       title: r.display_name,
       name,
@@ -88,6 +96,7 @@ export async function searchPlaces(
       lon: Number(r.lon),
       category: r.category ?? "",
       type: r.type ?? "",
+      ...(bbox ? { bbox } : {}),
     };
   });
 }
