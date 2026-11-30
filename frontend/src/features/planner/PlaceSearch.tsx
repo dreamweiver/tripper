@@ -3,7 +3,6 @@ import type { PlaceResult } from "@tripper/shared";
 import { usePlaceSearch } from "./hooks/usePlaceSearch";
 import { useDebouncedValue } from "./hooks/useDebouncedValue";
 import { Spinner } from "./Spinner";
-import styles from "./planner.module.scss";
 
 // Compact distance label: "120 m" under 1 km, "1.2 km" beyond.
 function formatDistance(metres: number): string {
@@ -54,23 +53,31 @@ export function PlaceSearch({
   }, []);
 
   return (
-    <div className={styles.searchOverlay} onClick={onClose}>
+    <div
+      className="fixed inset-0 z-[1000] flex items-center justify-center overscroll-contain bg-black/40 p-4"
+      onClick={onClose}
+    >
       <div
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={styles.searchDialog}
+        className="flex max-h-[82vh] w-full max-w-[440px] flex-col gap-3 overflow-y-auto overscroll-contain rounded-[14px] bg-white p-[18px] shadow-[0_16px_48px_rgba(0,0,0,0.28)]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className={styles.searchHeader}>
-          <h2 className={styles.searchTitle}>{title}</h2>
-          <button type="button" aria-label="Close" className={styles.searchClose} onClick={onClose}>
+        <div className="flex items-center justify-between">
+          <h2 className="text-[19px] font-bold">{title}</h2>
+          <button
+            type="button"
+            aria-label="Close"
+            className="cursor-pointer rounded-md border-none bg-transparent px-1 text-[22px] leading-none text-[#888] hover:bg-[#f0f0f0] hover:text-[#333]"
+            onClick={onClose}
+          >
             ×
           </button>
         </div>
 
         <form
-          className={styles.searchForm}
+          className="flex gap-2"
           onSubmit={(e) => {
             e.preventDefault();
             void search(query);
@@ -79,13 +86,16 @@ export function PlaceSearch({
           <input
             type="search"
             aria-label="Search for a place"
-            className={styles.searchInput}
+            className="min-w-0 flex-1 rounded-[10px] border border-[#d5d5d5] px-3 py-2.5 text-base outline-none focus:border-teal-600 focus:shadow-[0_0_0_3px_rgba(13,148,136,0.15)]"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search for a place"
             autoFocus
           />
-          <button type="submit" className={styles.searchSubmit}>
+          <button
+            type="submit"
+            className="flex-none cursor-pointer rounded-[10px] border-none bg-teal-600 px-4 py-2.5 text-base font-semibold text-white hover:bg-[#0b8177]"
+          >
             Search
           </button>
         </form>
@@ -93,25 +103,31 @@ export function PlaceSearch({
         {loading && <Spinner label="Searching…" />}
         {seeding && <Spinner label="Finding eateries…" />}
         {error && (
-          <p className={styles.searchStatus} role="alert">
+          <p className="mx-0.5 my-1 text-[15px] text-[#888]" role="alert">
             {error}
           </p>
         )}
         {!loading && !seeding && !error && searched && results.length === 0 && (
-          <p className={styles.searchStatus}>
+          <p className="mx-0.5 my-1 text-[15px] text-[#888]">
             No places found{query.trim() ? ` for “${query}”` : ""}
           </p>
         )}
 
         {!seeding && (
-          <ul className={styles.resultList}>
+          <ul className="m-0 flex list-none flex-col p-0">
             {results.map((r) => (
               <li key={`${r.name}-${r.lat}-${r.lon}`}>
-                <button type="button" className={styles.resultRow} onClick={() => onPick(r)}>
-                  <span className={styles.resultName}>{r.name}</span>
-                  {r.nameEn && <span className={styles.resultNameEn}>{r.nameEn}</span>}
+                <button
+                  type="button"
+                  className="flex w-full cursor-pointer flex-col gap-0.5 rounded-lg border-none bg-transparent px-2 py-2.5 text-left hover:bg-[#f4f7f7]"
+                  onClick={() => onPick(r)}
+                >
+                  <span className="text-base font-semibold text-[#1a1a1a]">{r.name}</span>
+                  {r.nameEn && (
+                    <span className="text-sm font-medium text-teal-600">{r.nameEn}</span>
+                  )}
                   {(r.address || r.distance !== undefined) && (
-                    <span className={styles.resultAddress}>
+                    <span className="text-sm font-normal text-[#8a8a8a]">
                       {[r.distance !== undefined ? formatDistance(r.distance) : null, r.address]
                         .filter(Boolean)
                         .join(" · ")}

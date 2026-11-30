@@ -3,7 +3,6 @@ import { formatTripDates } from "../trips/formatTripDates";
 import { formatDayLabel } from "./formatDayLabel";
 import { categoryLabel } from "./categoryImage";
 import type { PlannerDay } from "./hooks/usePlannerEvents";
-import styles from "./planner.module.scss";
 
 interface PrintItineraryProps {
   trip: Trip;
@@ -18,37 +17,41 @@ interface PrintItineraryProps {
 export function PrintItinerary({ trip, days, className }: PrintItineraryProps) {
   return (
     <div className={className}>
-      <header className={styles.printHeader}>
-        <h1 className={styles.printTitle}>{tripTitle(trip)}</h1>
-        <p className={styles.printMeta}>
+      <header className="mb-4">
+        <h1 className="text-[22px] font-extrabold">{tripTitle(trip)}</h1>
+        <p className="mt-1 text-[13px] text-[#444]">
           {trip.destination} · {formatTripDates(trip.startDate, trip.endDate)} · {days.length} days
         </p>
       </header>
       {days.map((day) => (
-        <section key={day.dayIndex} className={styles.printDay}>
-          <h2 className={styles.printDayHeading}>
+        <section key={day.dayIndex} className="mb-[14px]">
+          <h2 className="mb-1.5 border-b border-[#ddd] pb-[3px] text-[15px] font-bold">
             Day {day.dayIndex + 1} — {formatDayLabel(trip.startDate, day.dayIndex)}
           </h2>
           {day.events.length === 0 ? (
-            <p className={styles.printEmpty}>Nothing planned yet.</p>
+            <p className="m-0 text-[13px] text-[#888]">Nothing planned yet.</p>
           ) : (
-            <ol className={styles.printStops}>
+            <ol className="m-0 list-none p-0">
               {day.events.map((e) => {
                 const label = categoryLabel(e.category);
                 return (
-                  <li key={e.id} className={styles.printStop}>
-                    {e.time && <span className={styles.printTime}>{e.time}</span>}
-                    <span className={styles.printStopBody}>
-                      <span className={styles.printStopName}>
+                  <li key={e.id} className="flex gap-2.5 py-1">
+                    {e.time && (
+                      <span className="w-[52px] flex-none text-[13px] font-semibold text-teal-600">
+                        {e.time}
+                      </span>
+                    )}
+                    <span className="flex flex-col gap-0.5">
+                      <span className="text-sm">
                         {e.title}
                         {e.nameEn && e.nameEn !== e.title && (
-                          <span className={styles.printStopEn}> · {e.nameEn}</span>
+                          <span className="text-teal-600"> · {e.nameEn}</span>
                         )}
-                        {label && <span className={styles.printStopCat}> — {label}</span>}
+                        {label && <span className="text-[#666]"> — {label}</span>}
                       </span>
-                      {e.address && <span className={styles.printStopAddr}>{e.address}</span>}
+                      {e.address && <span className="text-xs text-[#777]">{e.address}</span>}
                       {e.notes.length > 0 && (
-                        <ul className={styles.printNotes}>
+                        <ul className="mt-0.5 pl-[18px] text-xs text-[#555]">
                           {e.notes.map((note, i) => (
                             <li key={i}>{note}</li>
                           ))}

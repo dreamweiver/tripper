@@ -4,7 +4,6 @@ import L from "leaflet";
 import "leaflet/dist/leaflet.css";
 import { fetchSearch } from "./api";
 import { MapStopPopup } from "./MapStopPopup";
-import styles from "./planner.module.scss";
 
 export interface MapStop {
   id: string;
@@ -107,7 +106,7 @@ export function TripMap({ stops, destination }: TripMapProps) {
   }, []);
 
   return (
-    <div className={styles.mapRoot}>
+    <div className="absolute inset-0 isolate">
       <MapContainer
         center={initial.center}
         zoom={initial.zoom}

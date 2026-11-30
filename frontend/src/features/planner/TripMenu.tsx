@@ -7,7 +7,6 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuSubContent,
 } from "../../components/ui/dropdown-menu";
-import styles from "./planner.module.scss";
 
 interface TripMenuProps {
   onEdit: () => void;
@@ -22,7 +21,10 @@ interface TripMenuProps {
 export function TripMenu({ onEdit, onExport, onShareEmail }: TripMenuProps) {
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger className={styles.menuButton} aria-label="Trip options">
+      <DropdownMenuTrigger
+        className="flex h-[34px] w-[34px] cursor-pointer items-center justify-center rounded-full bg-[rgba(15,23,42,0.45)] text-xl leading-none text-white backdrop-blur-[2px] transition-colors duration-[120ms] hover:bg-[rgba(15,23,42,0.7)]"
+        aria-label="Trip options"
+      >
         ⋯
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">

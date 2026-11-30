@@ -5,7 +5,6 @@ import { Button } from "../../components/ui/button";
 import { formatTripDates } from "./formatTripDates";
 import { useDestinationImage } from "./useDestinationImage";
 import genericTrip from "../../assets/generic-trip.svg";
-import styles from "./TripCard.module.scss";
 
 interface TripCardProps {
   trip: Trip;
@@ -18,10 +17,13 @@ export function TripCard({ trip, onDelete }: TripCardProps) {
   const title = tripTitle(trip);
 
   return (
-    <article className={styles.card}>
-      <Link to={`/trips/${trip.id}`} className={styles.link}>
+    <article className="flex items-start justify-between gap-3 rounded-lg border bg-background p-4">
+      <Link
+        to={`/trips/${trip.id}`}
+        className="flex min-w-0 flex-1 items-start gap-3 text-inherit no-underline"
+      >
         <img
-          className={styles.thumb}
+          className="h-16 w-16 flex-shrink-0 rounded-md bg-muted object-cover"
           src={image.src}
           alt=""
           loading="lazy"
@@ -29,12 +31,14 @@ export function TripCard({ trip, onDelete }: TripCardProps) {
             e.currentTarget.src = genericTrip;
           }}
         />
-        <div className={styles.body}>
-          <h2 className={styles.title}>{title}</h2>
-          <p className={styles.meta}>{trip.destination}</p>
-          <div className={styles.dates}>
-            <p className={styles.meta}>{formatTripDates(trip.startDate, trip.endDate)}</p>
-            <span className={styles.days}>
+        <div className="min-w-0 flex-1">
+          <h2 className="mb-1 text-base font-semibold">{title}</h2>
+          <p className="text-sm text-muted-foreground">{trip.destination}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-sm text-muted-foreground">
+              {formatTripDates(trip.startDate, trip.endDate)}
+            </p>
+            <span className="rounded-full bg-teal-muted px-2 py-0.5 text-xs font-semibold text-teal">
               {days} {days === 1 ? "day" : "days"}
             </span>
           </div>

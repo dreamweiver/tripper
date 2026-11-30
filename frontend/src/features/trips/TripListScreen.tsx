@@ -5,7 +5,6 @@ import { Button } from "../../components/ui/button";
 import { Logo } from "../../components/Logo";
 import { TripList } from "./TripList";
 import { CreateTripDialog } from "./CreateTripDialog";
-import styles from "./trips.module.scss";
 
 export function TripListScreen() {
   const trips = useTripStore((s) => s.trips);
@@ -19,11 +18,11 @@ export function TripListScreen() {
   };
 
   return (
-    <main className={styles.screen}>
-      <header className={styles.header}>
-        <div className={styles.brand}>
+    <main className="mx-auto max-w-[640px] p-4">
+      <header className="mb-4 flex items-center justify-between">
+        <div className="flex items-center gap-[0.6rem]">
           <Logo size={32} />
-          <h1 className={styles.heading}>Your trips</h1>
+          <h1 className="text-2xl font-bold">Your trips</h1>
         </div>
         <Button onClick={() => setDialogOpen(true)}>New trip</Button>
       </header>

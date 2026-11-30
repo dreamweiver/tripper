@@ -1,5 +1,4 @@
 import { quickestLeg, formatKm, formatMinutes, type TravelMode } from "@tripper/shared";
-import styles from "./planner.module.scss";
 
 interface Coord {
   lat: number;
@@ -21,11 +20,14 @@ const MODE_LABEL: Record<TravelMode, string> = { walk: "Walk", car: "Drive", tra
 export function Connector({ onInsert, from, to }: ConnectorProps) {
   const leg = quickestLeg(from, to);
   return (
-    <div className={styles.connector}>
-      <span className={styles.connectorLine} aria-hidden="true" />
+    <div className="group relative flex min-h-[38px] items-center justify-center gap-2.5 py-1.5">
+      <span
+        className="absolute inset-y-0 left-1/2 w-0 -translate-x-1/2 border-l-2 border-dashed border-slate-300"
+        aria-hidden="true"
+      />
       {leg && (
         <span
-          className={styles.connectorLeg}
+          className="relative z-[1] inline-flex items-center gap-1 rounded-full border border-[#eef2f6] bg-slate-50 px-2 py-0.5 text-[13px] text-slate-500 transition-opacity group-hover:opacity-0"
           title={`${MODE_LABEL[leg.mode]} · ${formatMinutes(leg.minutes)} · ${formatKm(leg.km)}`}
         >
           <span aria-hidden="true">{MODE_ICON[leg.mode]}</span>
@@ -34,7 +36,7 @@ export function Connector({ onInsert, from, to }: ConnectorProps) {
       )}
       <button
         type="button"
-        className={styles.connectorInsert}
+        className="absolute left-1/2 top-1/2 z-[2] flex h-[22px] w-[22px] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-white bg-teal-600 leading-none text-white opacity-0 transition-opacity focus:opacity-100 group-hover:opacity-100"
         aria-label="Insert place here"
         onClick={onInsert}
       >
