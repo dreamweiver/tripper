@@ -1,4 +1,4 @@
-import type { PlaceResult, NearbyResult } from "@tripper/shared";
+import type { PlaceResult, NearbyResult, RouteResult } from "@tripper/shared";
 
 export async function fetchSearch(
   query: string,
@@ -24,4 +24,19 @@ export async function fetchNearbyEateries(lat: number, lon: number): Promise<Nea
   const res = await fetch(`/api/nearby?lat=${lat}&lon=${lon}&eateries=1`);
   if (!res.ok) throw new Error(`nearby ${res.status}`);
   return (await res.json()) as NearbyResult[];
+}
+
+export async function fetchRoute(
+  from: { lat: number; lon: number },
+  to: { lat: number; lon: number },
+): Promise<RouteResult> {
+  const params = new URLSearchParams({
+    fromLat: String(from.lat),
+    fromLon: String(from.lon),
+    toLat: String(to.lat),
+    toLon: String(to.lon),
+  });
+  const res = await fetch(`/api/route?${params.toString()}`);
+  if (!res.ok) throw new Error(`route ${res.status}`);
+  return (await res.json()) as RouteResult;
 }

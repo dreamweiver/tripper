@@ -1,4 +1,5 @@
-import { quickestLeg, formatKm, formatMinutes, type TravelMode } from "@tripper/shared";
+import { formatKm, formatMinutes, type TravelMode } from "@tripper/shared";
+import { useTravelLeg } from "./hooks/useTravelLeg";
 
 interface Coord {
   lat: number;
@@ -11,14 +12,15 @@ interface ConnectorProps {
   to?: Coord;
 }
 
-const MODE_ICON: Record<TravelMode, string> = { walk: "🚶", car: "🚗", train: "🚆" };
-const MODE_LABEL: Record<TravelMode, string> = { walk: "Walk", car: "Drive", train: "Train" };
+const MODE_ICON: Record<TravelMode, string> = { walk: "🚶", taxi: "🚕" };
+const MODE_LABEL: Record<TravelMode, string> = { walk: "Walk", taxi: "Taxi" };
 
 // Vertical link between two stops. Shows the quickest travel mode + time +
-// distance when both endpoints have coordinates; otherwise a plain dashed line.
-// The hover "+" (always in the DOM for accessibility) inserts a place here.
+// distance (real road route via /api/route) when both endpoints have
+// coordinates; otherwise a plain dashed line. The hover "+" (always in the DOM
+// for accessibility) inserts a place here.
 export function Connector({ onInsert, from, to }: ConnectorProps) {
-  const leg = quickestLeg(from, to);
+  const leg = useTravelLeg(from, to);
   return (
     <div className="group relative flex min-h-[38px] items-center justify-center gap-2.5 py-1.5">
       <span

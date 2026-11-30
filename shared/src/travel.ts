@@ -1,9 +1,15 @@
-export type TravelMode = "walk" | "car" | "train";
+export type TravelMode = "walk" | "taxi";
 
 export interface TravelLeg {
   mode: TravelMode;
   km: number;
   minutes: number;
+}
+
+// Real road route between two stops, as returned by the backend /api/route proxy.
+export interface RouteResult {
+  km: number; // road distance in kilometres
+  carMinutes: number; // driving duration in minutes (OSRM)
 }
 
 interface Coord {
@@ -24,26 +30,27 @@ export function haversineKm(a: Coord, b: Coord): number {
   return 2 * EARTH_RADIUS_KM * Math.asin(Math.sqrt(h));
 }
 
-// Distance thresholds pick the "quickest" plausible mode; average speeds turn
-// distance into a rough duration. Offline heuristic — no routing API.
+// Short hops are shown as a walk; beyond this, as a taxi. (A taxi is always
+// faster per km, so "least time" alone would never pick walking — we use a
+// practical distance threshold instead, then show that mode's real duration.)
 const WALK_MAX_KM = 1.5;
-const CAR_MAX_KM = 80;
-const SPEED_KMH: Record<TravelMode, number> = { walk: 5, car: 30, train: 120 };
+const WALK_KMH = 5;
+const TAXI_KMH = 28; // fallback-only average when no routed duration is available
 
-function modeFor(km: number): TravelMode {
-  if (km <= WALK_MAX_KM) return "walk";
-  if (km <= CAR_MAX_KM) return "car";
-  return "train";
+// Build a display leg from a known road distance (km) and driving time (minutes).
+// Walk time is derived from the real road distance at walking speed.
+export function legFor(km: number, carMinutes: number): TravelLeg {
+  const walkMinutes = Math.max(1, Math.round((km / WALK_KMH) * 60));
+  const mode: TravelMode = km <= WALK_MAX_KM ? "walk" : "taxi";
+  return { mode, km, minutes: mode === "walk" ? walkMinutes : Math.max(1, Math.round(carMinutes)) };
 }
 
-// Quickest travel leg between two coordinates. Returns null when either
-// coordinate is missing so callers can render a plain connector.
-export function quickestLeg(a?: Coord, b?: Coord): TravelLeg | null {
+// Offline fallback used when the routing proxy is unavailable: straight-line
+// distance with a rough driving speed. Returns null when a coordinate is missing.
+export function estimateLeg(a?: Coord, b?: Coord): TravelLeg | null {
   if (!a || !b) return null;
   const km = haversineKm(a, b);
-  const mode = modeFor(km);
-  const minutes = Math.max(1, Math.round((km / SPEED_KMH[mode]) * 60));
-  return { mode, km, minutes };
+  return legFor(km, (km / TAXI_KMH) * 60);
 }
 
 // "0.9 km" / "12 km" for display.

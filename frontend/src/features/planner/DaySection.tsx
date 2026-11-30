@@ -255,6 +255,16 @@ export function DaySection({
   let stopNo = 0;
   const coordOf = (e?: (typeof events)[number]) =>
     e && e.lat !== undefined && e.lon !== undefined ? { lat: e.lat, lon: e.lon } : undefined;
+  // The next stop at or after `startIdx` that has coordinates, so a connector
+  // bridges over coord-less placeholders (e.g. an unfilled meal) to the next
+  // real place instead of blanking the distance.
+  const nextCoordFrom = (startIdx: number) => {
+    for (let j = startIdx; j < events.length; j++) {
+      const c = coordOf(events[j]);
+      if (c) return c;
+    }
+    return undefined;
+  };
 
   return (
     <section>
@@ -304,7 +314,7 @@ export function DaySection({
                     <Connector
                       onInsert={() => openInsert(event.id, next?.id)}
                       from={coordOf(event)}
-                      to={coordOf(next)}
+                      to={nextCoordFrom(i + 1)}
                     />
                   )}
                 </div>
