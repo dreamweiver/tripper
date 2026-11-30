@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { SuggestionCard, type SuggestionItem } from "./SuggestionCard";
-import styles from "./planner.module.scss";
 
 type Placement = "day-end";
 
@@ -51,23 +50,23 @@ export function Suggestions({
   const visible = items.slice(0, visibleCount);
 
   return (
-    <section className={styles.suggestions}>
-      <div className={styles.suggestionsHeading}>{heading ?? HEADINGS[placement]}</div>
+    <section className="my-2.5">
+      <div className="mb-2 text-base font-semibold">{heading ?? HEADINGS[placement]}</div>
       {error && items.length === 0 ? (
-        <div className={styles.suggestionsError}>
+        <div className="text-sm text-amber-700">
           {error}{" "}
           <button type="button" onClick={onRetry}>
             Retry
           </button>
         </div>
       ) : showSkeleton ? (
-        <div className={styles.suggestionsRow}>
-          <div className={styles.skeleton} />
-          <div className={styles.skeleton} />
-          <div className={styles.skeleton} />
+        <div className="flex gap-2.5 overflow-x-auto pb-1.5">
+          <div className="h-[150px] basis-[170px] flex-none rounded-[10px] bg-[#eee]" />
+          <div className="h-[150px] basis-[170px] flex-none rounded-[10px] bg-[#eee]" />
+          <div className="h-[150px] basis-[170px] flex-none rounded-[10px] bg-[#eee]" />
         </div>
       ) : (
-        <div className={styles.suggestionsRow}>
+        <div className="flex gap-2.5 overflow-x-auto pb-1.5">
           {visible.map((item) => (
             <SuggestionCard
               key={`${item.title}-${item.lat}-${item.lon}`}
@@ -78,7 +77,7 @@ export function Suggestions({
           {visibleCount < items.length && (
             <button
               type="button"
-              className={styles.suggestionMore}
+              className="flex flex-none cursor-pointer items-center self-stretch whitespace-nowrap rounded-[10px] border border-dashed border-teal-200 bg-teal-50 px-[14px] text-sm font-semibold text-teal-600 hover:bg-teal-100"
               onClick={() => setVisibleCount((n) => n + PAGE)}
             >
               Show more

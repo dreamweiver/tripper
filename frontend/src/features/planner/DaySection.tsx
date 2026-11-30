@@ -270,10 +270,10 @@ export function DaySection({
       {expanded && (
         <>
           {events.length > 0 && (
-            <div className={styles.addRow}>
+            <div className="flex justify-center py-1.5">
               <button
                 type="button"
-                className={styles.addRowButton}
+                className="cursor-pointer rounded-[10px] border border-dashed border-slate-300 bg-transparent px-5 py-2 text-center text-[15px] font-semibold text-teal-600 transition-[background,border-color] duration-[120ms] hover:border-teal-600 hover:bg-teal-50"
                 onClick={() => openInsert(undefined, events[0]?.id)}
               >
                 ＋ Add a stop before
@@ -311,8 +311,12 @@ export function DaySection({
             );
           })}
 
-          <div className={styles.addRow}>
-            <button type="button" className={styles.addRowButton} onClick={openAddPlace}>
+          <div className="flex justify-center py-1.5">
+            <button
+              type="button"
+              className="cursor-pointer rounded-[10px] border border-dashed border-slate-300 bg-transparent px-5 py-2 text-center text-[15px] font-semibold text-teal-600 transition-[background,border-color] duration-[120ms] hover:border-teal-600 hover:bg-teal-50"
+              onClick={openAddPlace}
+            >
               ＋ Add a stop after
             </button>
           </div>

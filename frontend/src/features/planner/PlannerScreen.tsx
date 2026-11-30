@@ -12,7 +12,6 @@ import { DaySection } from "./DaySection";
 import { TripMap, type MapStop } from "./TripMap";
 import { buildItineraryMailto } from "./itinerary";
 import { formatDayLabel, isWeekendDay } from "./formatDayLabel";
-import styles from "./planner.module.scss";
 
 export function PlannerScreen() {
   const { id } = useParams();
@@ -126,7 +125,7 @@ export function PlannerScreen() {
             dayRefs.current[dayIndex] = el;
           }}
         >
-          {dayIndex > 0 && <hr className={styles.dayDivider} />}
+          {dayIndex > 0 && <hr className="mb-1 mt-5 border-0 border-t border-slate-200" />}
           <DaySection
             tripId={trip.id}
             dayIndex={dayIndex}
@@ -143,13 +142,13 @@ export function PlannerScreen() {
 
   return (
     <>
-      <div className={styles.screenOnly}>
+      <div className="h-full print:hidden">
         <PlannerLayout
           timeline={timeline}
           map={<TripMap stops={mapStops} destination={trip.destination} />}
         />
       </div>
-      <PrintItinerary trip={trip} days={days} className={styles.printOnly} />
+      <PrintItinerary trip={trip} days={days} className="hidden print:block" />
       <EditTripModal trip={trip} days={days} open={editOpen} onClose={() => setEditOpen(false)} />
     </>
   );
