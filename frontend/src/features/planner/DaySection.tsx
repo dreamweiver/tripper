@@ -14,7 +14,6 @@ import { Suggestions } from "./Suggestions";
 import { NotesModal } from "./NotesModal";
 import { PlaceSearch } from "./PlaceSearch";
 import type { SuggestionItem } from "./SuggestionCard";
-import styles from "./planner.module.scss";
 
 interface DaySectionProps {
   tripId: string;
@@ -284,11 +283,13 @@ export function DaySection({
             const number = event.kind === "place" ? ++stopNo : undefined;
             const next = events[i + 1];
             return (
-              <div key={event.id} className={styles.timelineRow}>
-                <div className={styles.timelineRail}>
+              <div key={event.id} className="flex gap-4">
+                {/* Timeline rail: a continuous vertical line (::before) behind the
+                    centred numbered pin. */}
+                <div className="relative flex w-7 flex-none justify-center before:absolute before:inset-y-0 before:left-1/2 before:w-0.5 before:-translate-x-1/2 before:bg-slate-200 before:content-['']">
                   <StopMarker number={number} />
                 </div>
-                <div className={styles.timelineContent}>
+                <div className="min-w-0 flex-1 pb-2">
                   {event.kind === "meal" ? (
                     <MealAnchor
                       event={event}
