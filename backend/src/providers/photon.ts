@@ -4,7 +4,7 @@ import type { DestinationResult } from "@tripper/shared";
 // "par" → Paris, "haw" → Hawaii. Nominatim's /search does not, which is why the
 // destination autocomplete uses Photon rather than the place/nearby providers.
 const ENDPOINT = "https://photon.komoot.io/api/";
-const USER_AGENT = "tripper/0.1 (trip planner; contact: noreply@tripper.app)";
+const USER_AGENT = "tripper/0.1 (trip planner; contact: https://github.com/dreamweiver/tripper)";
 
 interface PhotonFeature {
   geometry?: { coordinates?: [number, number] }; // [lon, lat]

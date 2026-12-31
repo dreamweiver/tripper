@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, Link } from "react-router-dom";
-import { tripDayCount } from "@tripper/shared";
+import { tripDayCount, tripTitle } from "@tripper/shared";
 import { useTripStore } from "../../stores/tripStore";
 import { usePlannerEvents } from "./hooks/usePlannerEvents";
 import { PlannerLayout } from "./PlannerLayout";
@@ -11,12 +11,15 @@ import { PrintItinerary } from "./PrintItinerary";
 import { DaySection } from "./DaySection";
 import { TripMap, type MapStop } from "./TripMap";
 import { buildItineraryMailto } from "./itinerary";
+import { useDocumentTitle } from "../../hooks/useDocumentTitle";
 import { formatDayLabel, isWeekendDay } from "./formatDayLabel";
 
 export function PlannerScreen() {
   const { id } = useParams();
   const trip = useTripStore((s) => (id ? s.trips.find((t) => t.id === id) : undefined));
   const seedMealsForTrip = useTripStore((s) => s.seedMealsForTrip);
+
+  useDocumentTitle(trip ? `${tripTitle(trip)} · Tripper` : "Trip not found · Tripper");
 
   const dayCount = trip ? tripDayCount(trip.startDate, trip.endDate) : 0;
 
@@ -51,9 +54,15 @@ export function PlannerScreen() {
     requestAnimationFrame(() => {
       const el = dayRefs.current[dayIndex];
       if (!el) return;
-      const offset = summaryRef.current?.offsetHeight ?? 0;
-      el.style.scrollMarginTop = `${offset + 12}px`;
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      // The sticky wrapper (section + padding) is what actually covers the list.
+      const offset = summaryRef.current?.parentElement?.offsetHeight ?? 0;
+      el.style.scrollMarginTop = `${offset}px`;
+      el.scrollIntoView({
+        behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches
+          ? "auto"
+          : "smooth",
+        block: "start",
+      });
     });
   };
 
@@ -141,7 +150,9 @@ export function PlannerScreen() {
             weekend={isWeekendDay(trip.startDate, dayIndex)}
             destination={trip.destination}
             expanded={openDayIndex === dayIndex}
-            onToggle={() => setOpenDayIndex((cur) => (cur === dayIndex ? -1 : dayIndex))}
+            onToggle={() =>
+              openDayIndex === dayIndex ? setOpenDayIndex(-1) : handleSelectDay(dayIndex)
+            }
           />
         </div>
       ))}

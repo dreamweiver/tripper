@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
 import type { PlaceResult } from "@tripper/shared";
 import { usePlaceSearch } from "./hooks/usePlaceSearch";
 import { useDebouncedValue } from "./hooks/useDebouncedValue";
@@ -42,103 +43,107 @@ export function PlaceSearch({
   // results yet — show a spinner in place of the (empty) result list.
   const seeding = initialLoading && !searched && results.length === 0;
 
-  // Lock page scroll while the modal is open so scrolling inside the dialog
-  // (or over the backdrop) doesn't bleed through to the timeline behind it.
-  useEffect(() => {
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prev;
-    };
-  }, []);
+  const inputRef = useRef<HTMLInputElement>(null);
+  // Remember what opened the dialog so focus can return there on close.
+  const [opener] = useState(() => document.activeElement as HTMLElement | null);
 
   return (
-    <div
-      className="fixed inset-0 z-[1000] flex items-center justify-center overscroll-contain bg-black/40 p-4"
-      onClick={onClose}
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        className="flex max-h-[82vh] w-full max-w-[440px] flex-col gap-3 overflow-y-auto overscroll-contain rounded-[14px] bg-white p-[18px] shadow-[0_16px_48px_rgba(0,0,0,0.28)]"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <div className="flex items-center justify-between">
-          <h2 className="text-[19px] font-bold">{title}</h2>
-          <button
-            type="button"
-            aria-label="Close"
-            className="cursor-pointer rounded-md border-none bg-transparent px-1 text-[22px] leading-none text-[#888] hover:bg-[#f0f0f0] hover:text-[#333]"
-            onClick={onClose}
-          >
-            ×
-          </button>
-        </div>
-
-        <form
-          className="flex gap-2"
-          onSubmit={(e) => {
+    <DialogPrimitive.Root open onOpenChange={(o) => !o && onClose()}>
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Overlay className="fixed inset-0 z-[1000] bg-black/40" />
+        <DialogPrimitive.Content
+          aria-describedby={undefined}
+          onCloseAutoFocus={(e) => {
             e.preventDefault();
-            void search(query);
+            opener?.focus();
           }}
+          onOpenAutoFocus={(e) => {
+            e.preventDefault();
+            inputRef.current?.focus();
+          }}
+          className="fixed left-1/2 top-1/2 z-[1001] flex h-[min(480px,82dvh)] w-[calc(100%-2rem)] max-w-[440px] -translate-x-1/2 -translate-y-1/2 flex-col gap-3 overflow-hidden rounded-[14px] bg-white p-[18px] shadow-[0_16px_48px_rgba(0,0,0,0.28)]"
         >
-          <input
-            type="search"
-            aria-label="Search for a place"
-            className="min-w-0 flex-1 rounded-[10px] border border-[#d5d5d5] px-3 py-2.5 text-base outline-none focus:border-teal-600 focus:shadow-[0_0_0_3px_rgba(13,148,136,0.15)]"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search for a place"
-            autoFocus
-          />
-          <button
-            type="submit"
-            className="flex-none cursor-pointer rounded-[10px] border-none bg-teal-600 px-4 py-2.5 text-base font-semibold text-white hover:bg-[#0b8177]"
+          <div className="flex items-center justify-between">
+            <DialogPrimitive.Title className="text-[19px] font-bold">{title}</DialogPrimitive.Title>
+            <button
+              type="button"
+              aria-label="Close"
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border-none bg-transparent text-[22px] leading-none text-slate-600 hover:bg-[#f0f0f0] hover:text-[#333]"
+              onClick={onClose}
+            >
+              ×
+            </button>
+          </div>
+
+          <form
+            className="flex gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void search(query);
+            }}
           >
-            Search
-          </button>
-        </form>
+            <input
+              type="search"
+              aria-label="Search for a place"
+              className="min-w-0 flex-1 rounded-[10px] border border-[#d5d5d5] px-3 py-2.5 text-base outline-none focus:border-teal-600 focus:shadow-[0_0_0_3px_rgba(13,148,136,0.15)]"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search for a place"
+              ref={inputRef}
+            />
+            <button
+              type="submit"
+              className="flex-none cursor-pointer rounded-[10px] border-none bg-teal-700 px-4 py-2.5 text-base font-semibold text-white hover:bg-teal-800"
+            >
+              Search
+            </button>
+          </form>
 
-        {loading && <Spinner label="Searching…" />}
-        {seeding && <Spinner label="Finding eateries…" />}
-        {error && (
-          <p className="mx-0.5 my-1 text-[15px] text-[#888]" role="alert">
-            {error}
-          </p>
-        )}
-        {!loading && !seeding && !error && searched && results.length === 0 && (
-          <p className="mx-0.5 my-1 text-[15px] text-[#888]">
-            No places found{query.trim() ? ` for “${query}”` : ""}
-          </p>
-        )}
+          <div
+            className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain"
+            aria-live="polite"
+          >
+            {loading && <Spinner label="Searching…" />}
+            {seeding && <Spinner label="Finding eateries…" />}
+            {error && (
+              <p className="mx-0.5 my-1 text-[15px] text-slate-600" role="alert">
+                {error}
+              </p>
+            )}
+            {!loading && !seeding && !error && searched && results.length === 0 && (
+              <p className="mx-0.5 my-1 text-[15px] text-slate-600">
+                No places found{query.trim() ? ` for “${query}”` : ""}
+              </p>
+            )}
 
-        {!seeding && (
-          <ul className="m-0 flex list-none flex-col p-0">
-            {results.map((r) => (
-              <li key={`${r.name}-${r.lat}-${r.lon}`}>
-                <button
-                  type="button"
-                  className="flex w-full cursor-pointer flex-col gap-0.5 rounded-lg border-none bg-transparent px-2 py-2.5 text-left hover:bg-[#f4f7f7]"
-                  onClick={() => onPick(r)}
-                >
-                  <span className="text-base font-semibold text-[#1a1a1a]">{r.name}</span>
-                  {r.nameEn && (
-                    <span className="text-sm font-medium text-teal-600">{r.nameEn}</span>
-                  )}
-                  {(r.address || r.distance !== undefined) && (
-                    <span className="text-sm font-normal text-[#8a8a8a]">
-                      {[r.distance !== undefined ? formatDistance(r.distance) : null, r.address]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </span>
-                  )}
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    </div>
+            {!seeding && (
+              <ul className="m-0 flex list-none flex-col p-0">
+                {results.map((r) => (
+                  <li key={`${r.name}-${r.lat}-${r.lon}`}>
+                    <button
+                      type="button"
+                      className="flex w-full cursor-pointer flex-col gap-0.5 rounded-lg border-none bg-transparent px-2 py-2.5 text-left hover:bg-[#f4f7f7]"
+                      onClick={() => onPick(r)}
+                    >
+                      <span className="text-base font-semibold text-[#1a1a1a]">{r.name}</span>
+                      {r.nameEn && (
+                        <span className="text-sm font-medium text-teal-700">{r.nameEn}</span>
+                      )}
+                      {(r.address || r.distance !== undefined) && (
+                        <span className="text-sm font-normal text-slate-600">
+                          {[r.distance !== undefined ? formatDistance(r.distance) : null, r.address]
+                            .filter(Boolean)
+                            .join(" · ")}
+                        </span>
+                      )}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
   );
 }

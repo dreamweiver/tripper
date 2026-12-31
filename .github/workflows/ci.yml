@@ -10,10 +10,16 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   check:
     name: Lint, typecheck & test
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -30,8 +36,47 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Run quality gate
-        run: pnpm run check
+      - name: Lint
+        run: pnpm run lint:ci
+
+      - name: Format check
+        run: pnpm run format
+
+      - name: Typecheck
+        run: pnpm run typecheck
+
+      # Enforces the 80% coverage threshold configured in each package's jest config.
+      - name: Test with coverage
+        run: pnpm run test:ci
 
       - name: Build
         run: pnpm -r build
+
+      - name: Build quality report
+        if: always()
+        run: pnpm run report:ci
+
+      # Fork PRs get a read-only token, so only comment on same-repo PRs; the
+      # report is always available in the job summary.
+      - name: Comment report on PR
+        if: >-
+          always() && github.event_name == 'pull_request' &&
+          github.event.pull_request.head.repo.full_name == github.repository
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const marker = '<!-- tripper-ci-report -->';
+            if (!fs.existsSync('.ci/report.md')) return;
+            const body = fs.readFileSync('.ci/report.md', 'utf8');
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const comments = await github.paginate(github.rest.issues.listComments, {
+              owner, repo, issue_number, per_page: 100,
+            });
+            const existing = comments.find((c) => c.body && c.body.includes(marker));
+            if (existing) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body });
+            }

@@ -17,7 +17,7 @@ export function MealAnchor({ event, onAddEatery }: MealAnchorProps) {
       <span className="font-semibold">
         <span aria-hidden="true">{emoji}</span> {event.title} · {event.time}
       </span>
-      <span className="text-sm text-orange-700 opacity-[0.85]">+ add an eatery</span>
+      <span className="text-sm text-orange-800">+ add an eatery</span>
     </button>
   );
 }

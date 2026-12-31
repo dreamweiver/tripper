@@ -42,6 +42,11 @@ export function Calendar({
         range_middle: "bg-teal-muted [&>button]:bg-transparent [&>button:hover]:bg-teal-muted",
         ...classNames,
       }}
+      labels={{
+        // Accessible name must contain the visible day number (WCAG 2.5.3).
+        labelDayButton: (date, modifiers) =>
+          `${date.getDate()} ${date.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" })}${modifiers.today ? ", today" : ""}${modifiers.selected ? ", selected" : ""}`,
+      }}
       components={{
         Chevron: ({ orientation }) =>
           orientation === "left" ? (

@@ -77,7 +77,7 @@ export function Suggestions({
           {visibleCount < items.length && (
             <button
               type="button"
-              className="flex flex-none cursor-pointer items-center self-stretch whitespace-nowrap rounded-[10px] border border-dashed border-teal-200 bg-teal-50 px-[14px] text-sm font-semibold text-teal-600 hover:bg-teal-100"
+              className="flex flex-none cursor-pointer items-center self-stretch whitespace-nowrap rounded-[10px] border border-dashed border-teal-200 bg-teal-50 px-[14px] text-sm font-semibold text-teal-700 hover:bg-teal-100"
               onClick={() => setVisibleCount((n) => n + PAGE)}
             >
               Show more

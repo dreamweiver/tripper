@@ -33,8 +33,8 @@ describe("TripListScreen", () => {
 
     await user.click(screen.getByRole("button", { name: /new trip/i }));
     await user.type(screen.getByLabelText(/where to/i), "Tokyo");
-    await user.click(screen.getByRole("button", { name: /March 1st, 2999/ }));
-    await user.click(screen.getByRole("button", { name: /March 7th, 2999/ }));
+    await user.click(screen.getByRole("button", { name: /March 1, 2999/ }));
+    await user.click(screen.getByRole("button", { name: /March 7, 2999/ }));
 
     // Real timers from here so the card's async image lookup flushes inside act().
     jest.useRealTimers();

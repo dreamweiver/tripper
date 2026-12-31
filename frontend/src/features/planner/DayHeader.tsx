@@ -48,7 +48,7 @@ export function DayHeader({
         DAY {dayIndex + 1} · {date} · {stops}
       </span>
       {weekend && (
-        <span className="flex-none rounded-full bg-amber-100 px-2 py-0.5 text-[11px] font-bold normal-case tracking-[0.04em] text-amber-700">
+        <span className="flex-none rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold normal-case tracking-[0.04em] text-amber-700">
           Weekend
         </span>
       )}

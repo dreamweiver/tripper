@@ -3,3 +3,4 @@
 pnpm-lock.yaml
 docs/superpowers
 .superpowers
+.ci

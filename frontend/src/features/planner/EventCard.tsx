@@ -36,7 +36,7 @@ export function EventCard({ event, onEditNotes, onRemove }: EventCardProps) {
           <span className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
             <b className="text-lg font-semibold leading-[1.25]">{event.title}</b>
             {event.nameEn && (
-              <span className="text-sm font-medium leading-[1.25] text-teal-600">
+              <span className="text-sm font-medium leading-[1.25] text-teal-700">
                 {event.nameEn}
               </span>
             )}
@@ -53,11 +53,11 @@ export function EventCard({ event, onEditNotes, onRemove }: EventCardProps) {
               <span aria-hidden="true">{categoryEmoji(event.category)}</span> {label}
             </span>
           )}
-          {event.time && <span className="font-semibold text-teal-600">{event.time}</span>}
+          {event.time && <span className="font-semibold text-teal-700">{event.time}</span>}
           {event.openHours && <span className="opacity-80">Open {event.openHours}</span>}
         </div>
         {event.address && (
-          <div className="overflow-hidden text-ellipsis whitespace-nowrap text-[15px] text-[#8a8a8a]">
+          <div className="overflow-hidden text-ellipsis whitespace-nowrap text-[15px] text-slate-600">
             {event.address}
           </div>
         )}
@@ -75,7 +75,7 @@ export function EventCard({ event, onEditNotes, onRemove }: EventCardProps) {
         {event.notes.length === 0 && (
           <button
             type="button"
-            className="mt-1 cursor-pointer self-start border-none bg-transparent p-0 text-sm font-semibold text-teal-600 hover:underline"
+            className="mt-1 cursor-pointer self-start border-none bg-transparent p-0 text-sm font-semibold text-teal-700 hover:underline"
             onClick={() => onEditNotes(event.id)}
           >
             ＋ note
@@ -86,7 +86,7 @@ export function EventCard({ event, onEditNotes, onRemove }: EventCardProps) {
         title={event.title}
         cachedUrl={event.imageUrl}
         category={event.category}
-        className="order-2 mt-[22px] h-[104px] w-[104px] flex-none rounded-[10px] bg-slate-100 object-cover"
+        className="order-2 mt-[22px] h-20 w-20 flex-none sm:h-[104px] sm:w-[104px] rounded-[10px] bg-slate-100 object-cover"
         onResolved={(url) => setEventImage(event.id, url)}
       />
     </div>

@@ -17,3 +17,15 @@ test("renders both slots and switches the active panel via tabs", async () => {
   expect(layout).toHaveAttribute("data-active", "map");
   expect(screen.getByRole("tab", { name: /map/i })).toHaveAttribute("aria-selected", "true");
 });
+
+test("arrow keys move between tabs and focus the new one", async () => {
+  render(<PlannerLayout timeline={<div>T</div>} map={<div>M</div>} />);
+  const timelineTab = screen.getByRole("tab", { name: /timeline/i });
+  timelineTab.focus();
+  await userEvent.keyboard("{ArrowRight}");
+  expect(screen.getByRole("tab", { name: /map/i })).toHaveFocus();
+  await userEvent.keyboard("{ArrowLeft}");
+  expect(timelineTab).toHaveFocus();
+  await userEvent.keyboard("{Home}");
+  expect(timelineTab).toHaveFocus();
+});

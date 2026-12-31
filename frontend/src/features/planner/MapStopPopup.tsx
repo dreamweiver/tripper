@@ -21,7 +21,7 @@ export function MapStopPopup({ stop }: { stop: MapStop }) {
       />
       <div className="flex min-w-0 flex-col gap-[3px]">
         <div className="text-[15px] font-bold leading-[1.2] text-[#1a1a1a]">{primary}</div>
-        {local && <div className="text-xs text-[#8a8a8a]">{local}</div>}
+        {local && <div className="text-xs text-slate-600">{local}</div>}
         {label && (
           <span className="mt-px inline-flex items-center gap-[3px] self-start rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">
             <span aria-hidden="true">{categoryEmoji(stop.category)}</span> {label}

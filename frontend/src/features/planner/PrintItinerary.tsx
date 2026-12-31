@@ -37,7 +37,7 @@ export function PrintItinerary({ trip, days, className }: PrintItineraryProps) {
                 return (
                   <li key={e.id} className="flex gap-2.5 py-1">
                     {e.time && (
-                      <span className="w-[52px] flex-none text-[13px] font-semibold text-teal-600">
+                      <span className="w-[52px] flex-none text-[13px] font-semibold text-teal-700">
                         {e.time}
                       </span>
                     )}
@@ -45,7 +45,7 @@ export function PrintItinerary({ trip, days, className }: PrintItineraryProps) {
                       <span className="text-sm">
                         {e.title}
                         {e.nameEn && e.nameEn !== e.title && (
-                          <span className="text-teal-600"> · {e.nameEn}</span>
+                          <span className="text-teal-700"> · {e.nameEn}</span>
                         )}
                         {label && <span className="text-[#666]"> — {label}</span>}
                       </span>

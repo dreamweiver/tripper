@@ -47,9 +47,7 @@ test("reports planning progress from the planned-day flags", () => {
     />,
   );
   expect(screen.getByText(/3 \/ 5 · 60%/)).toBeInTheDocument();
-  const bar = screen.getByRole("progressbar");
-  expect(bar).toHaveAttribute("aria-valuenow", "3");
-  expect(bar).toHaveAttribute("aria-valuemax", "5");
+  expect(screen.getByRole("group", { name: /3 of 5 days planned/ })).toBeInTheDocument();
 });
 
 test("clicking a day segment selects that day", async () => {
