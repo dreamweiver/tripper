@@ -150,11 +150,7 @@ export function CreateTripForm({ onSubmit }: CreateTripFormProps) {
         <label htmlFor="name" className="text-sm font-medium">
           Trip name (optional)
         </label>
-        <Input
-          id="name"
-          placeholder="Auto-named from destination if left blank"
-          {...register("name")}
-        />
+        <Input id="name" placeholder="Defaults to the destination" {...register("name")} />
       </div>
 
       <div className="flex flex-col gap-1.5">

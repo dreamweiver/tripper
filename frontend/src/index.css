@@ -9,7 +9,7 @@
   --border: 214 32% 91%;
   --input: 214 32% 91%;
   --ring: 217 91% 60%;
-  --primary: 217 91% 60%;
+  --primary: 221 83% 53%;
   --primary-foreground: 0 0% 100%;
   --secondary: 210 40% 96%;
   --secondary-foreground: 222 47% 11%;
@@ -18,9 +18,20 @@
   --destructive: 0 72% 51%;
   --destructive-foreground: 0 0% 100%;
   /* Range-calendar accent (Wanderlog-style teal): solid endpoints + light middle span. */
-  --accent-teal: 174 62% 40%;
+  --accent-teal: 175 84% 22%;
   --accent-teal-foreground: 0 0% 100%;
   --accent-teal-muted: 174 55% 90%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }
 
 * {

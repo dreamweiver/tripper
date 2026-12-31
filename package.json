@@ -11,7 +11,10 @@
     "format:write": "prettier --write .",
     "typecheck": "pnpm -r typecheck",
     "test": "pnpm -r test",
-    "check": "pnpm lint && pnpm format && pnpm typecheck && pnpm test"
+    "check": "pnpm lint && pnpm format && pnpm typecheck && pnpm test",
+    "test:ci": "pnpm -r --no-bail test:ci",
+    "lint:ci": "eslint . -f json -o .ci/eslint.json",
+    "report:ci": "node scripts/ci-report.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.17.0",
@@ -22,5 +25,8 @@
     "prettier": "^3.4.2",
     "typescript": "^5.7.2",
     "typescript-eslint": "^8.19.0"
+  },
+  "dependencies": {
+    "express": "^5.0.1"
   }
 }

@@ -54,3 +54,18 @@ test("returns 503 when the upstream fails", async () => {
   expect(res.status).toBe(503);
   expect(res.body).toHaveProperty("error");
 });
+
+test("biases by coordinates, caches repeats and reports upstream failure", async () => {
+  const fetchMock = jest.fn().mockResolvedValue({ ok: true, json: async () => sample });
+  global.fetch = fetchMock as unknown as typeof fetch;
+  const app = createApp();
+  const query = { q: "biasedplace", lat: "48.86", lon: "2.34" };
+  await request(app).get("/api/search").query(query);
+  await request(app).get("/api/search").query(query);
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+  expect(fetchMock.mock.calls[0][0]).toMatch(/viewbox=/);
+
+  global.fetch = jest.fn().mockResolvedValue({ ok: false, status: 500 }) as unknown as typeof fetch;
+  const res = await request(app).get("/api/search").query({ q: "failingplace" });
+  expect(res.status).toBe(503);
+});

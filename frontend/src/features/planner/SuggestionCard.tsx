@@ -28,7 +28,7 @@ export function SuggestionCard({ item, onAdd }: SuggestionCardProps) {
       />
       <div className="truncate text-[15px] font-semibold">{item.title}</div>
       {item.nameEn && (
-        <div className="truncate text-[13px] font-medium text-teal-600">{item.nameEn}</div>
+        <div className="truncate text-[13px] font-medium text-teal-700">{item.nameEn}</div>
       )}
       <div className="mb-1.5 mt-0.5 text-[13px] opacity-[0.65]">{meta}</div>
       <button type="button" onClick={() => onAdd(item)}>

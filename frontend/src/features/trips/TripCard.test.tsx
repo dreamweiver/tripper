@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import type { ReactElement } from "react";
@@ -96,4 +96,11 @@ describe("TripCard", () => {
     await userEvent.click(screen.getByRole("button", { name: /delete/i }));
     expect(onDelete).toHaveBeenCalledWith("t1");
   });
+});
+
+test("swaps in the generic image when the cover fails to load", () => {
+  const { container } = renderCard(<TripCard trip={base} onDelete={() => {}} />);
+  const img = container.querySelector("img") as HTMLImageElement;
+  fireEvent.error(img);
+  expect(img.src).not.toContain("paris.jpg");
 });

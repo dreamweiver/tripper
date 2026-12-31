@@ -26,8 +26,8 @@ describe("CreateTripForm", () => {
       const user = userEvent.setup({ advanceTimers: jest.advanceTimersByTime });
 
       await user.type(screen.getByLabelText(/where to/i), "Paris");
-      await user.click(screen.getByRole("button", { name: /January 1st, 2999/ }));
-      await user.click(screen.getByRole("button", { name: /January 5th, 2999/ }));
+      await user.click(screen.getByRole("button", { name: /January 1, 2999/ }));
+      await user.click(screen.getByRole("button", { name: /January 5, 2999/ }));
       await user.click(screen.getByRole("button", { name: /start planning/i }));
 
       expect(onSubmit).toHaveBeenCalledWith(

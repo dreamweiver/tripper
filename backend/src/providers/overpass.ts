@@ -8,7 +8,7 @@ interface OverpassElement {
 }
 
 const ENDPOINT = "https://overpass-api.de/api/interpreter";
-const USER_AGENT = "tripper/0.1 (trip planner; contact: noreply@tripper.app)";
+const USER_AGENT = "tripper/0.1 (trip planner; contact: https://github.com/dreamweiver/tripper)";
 const RADIUS_M = 500;
 const LIMIT = 25;
 

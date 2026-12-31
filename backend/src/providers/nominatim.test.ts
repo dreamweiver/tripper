@@ -83,3 +83,34 @@ test("throws on a non-ok upstream response", async () => {
   global.fetch = jest.fn().mockResolvedValue({ ok: false, status: 500 }) as unknown as typeof fetch;
   await expect(searchPlaces("x")).rejects.toThrow();
 });
+
+test("biases results with a bounded viewbox when coordinates are given", async () => {
+  const fetchMock = jest.fn().mockResolvedValue({ ok: true, json: async () => [] });
+  global.fetch = fetchMock as unknown as typeof fetch;
+  await searchPlaces("louvre", { lat: 48.86, lon: 2.34 });
+  const url = fetchMock.mock.calls[0][0] as string;
+  expect(url).toMatch(/viewbox=/);
+  expect(url).toMatch(/bounded=1/);
+});
+
+test("surfaces the English name and bounding box, and tolerates missing fields", async () => {
+  global.fetch = jest.fn().mockResolvedValue({
+    ok: true,
+    json: async () => [
+      {
+        display_name: "東京, 日本",
+        name: "東京",
+        lat: "35.6",
+        lon: "139.7",
+        namedetails: { "name:en": "Tokyo" },
+        boundingbox: ["35.5", "35.8", "139.5", "139.9"],
+      },
+      { display_name: "Somewhere", lat: "1", lon: "2", boundingbox: ["x", "1", "2", "3"] },
+    ],
+  }) as unknown as typeof fetch;
+  const [tokyo, other] = await searchPlaces("tokyo");
+  expect(tokyo).toMatchObject({ nameEn: "Tokyo", bbox: [35.5, 35.8, 139.5, 139.9] });
+  expect(other).toMatchObject({ category: "", type: "", name: "Somewhere" });
+  expect(other).not.toHaveProperty("bbox");
+  expect(other).not.toHaveProperty("address");
+});

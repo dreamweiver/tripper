@@ -12,7 +12,7 @@ interface NominatimRow {
 }
 
 const ENDPOINT = "https://nominatim.openstreetmap.org/search";
-const USER_AGENT = "tripper/0.1 (trip planner; contact: noreply@tripper.app)";
+const USER_AGENT = "tripper/0.1 (trip planner; contact: https://github.com/dreamweiver/tripper)";
 
 // Split "Louvre Museum, Rue de Rivoli, Paris, France" into a short name and the
 // remaining address. Nominatim usually provides `name`; fall back to the first

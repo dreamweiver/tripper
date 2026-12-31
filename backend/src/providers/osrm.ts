@@ -4,7 +4,7 @@ import type { RouteResult } from "@tripper/shared";
 // the same driving route), so we use it for the real road distance + driving
 // time; walking time is derived from the distance on the client.
 const ENDPOINT = "https://router.project-osrm.org/route/v1/driving";
-const USER_AGENT = "tripper/0.1 (trip planner; contact: noreply@tripper.app)";
+const USER_AGENT = "tripper/0.1 (trip planner; contact: https://github.com/dreamweiver/tripper)";
 
 interface OsrmResponse {
   code?: string;

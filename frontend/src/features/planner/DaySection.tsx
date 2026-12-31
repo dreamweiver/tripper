@@ -281,7 +281,7 @@ export function DaySection({
             <div className="flex justify-center py-1.5">
               <button
                 type="button"
-                className="cursor-pointer rounded-[10px] border border-dashed border-slate-300 bg-transparent px-5 py-2 text-center text-[15px] font-semibold text-teal-600 transition-[background,border-color] duration-[120ms] hover:border-teal-600 hover:bg-teal-50"
+                className="cursor-pointer rounded-[10px] border border-dashed border-slate-300 bg-transparent px-5 py-2 text-center text-[15px] font-semibold text-teal-700 transition-[background,border-color] duration-[120ms] hover:border-teal-600 hover:bg-teal-50"
                 onClick={() => openInsert(undefined, events[0]?.id)}
               >
                 ＋ Add a stop before
@@ -291,11 +291,20 @@ export function DaySection({
           {events.map((event, i) => {
             const number = event.kind === "place" ? ++stopNo : undefined;
             const next = events[i + 1];
+            // The line runs dot-to-dot: it starts at the first dot and ends at the last.
+            const railClass =
+              i === events.length - 1
+                ? "before:top-0 before:h-[17px]"
+                : i === 0
+                  ? "before:bottom-0 before:top-[17px]"
+                  : "before:inset-y-0";
             return (
               <div key={event.id} className="flex gap-4">
                 {/* Timeline rail: a continuous vertical line (::before) behind the
                     centred numbered pin. */}
-                <div className="relative flex w-7 flex-none justify-center before:absolute before:inset-y-0 before:left-1/2 before:w-0.5 before:-translate-x-1/2 before:bg-slate-200 before:content-['']">
+                <div
+                  className={`relative flex w-7 flex-none justify-center ${railClass} before:absolute before:left-1/2 before:w-0.5 before:-translate-x-1/2 before:bg-slate-200 before:content-['']`}
+                >
                   <StopMarker number={number} />
                 </div>
                 <div className="min-w-0 flex-1 pb-2">
@@ -330,7 +339,7 @@ export function DaySection({
           <div className="flex justify-center py-1.5">
             <button
               type="button"
-              className="cursor-pointer rounded-[10px] border border-dashed border-slate-300 bg-transparent px-5 py-2 text-center text-[15px] font-semibold text-teal-600 transition-[background,border-color] duration-[120ms] hover:border-teal-600 hover:bg-teal-50"
+              className="cursor-pointer rounded-[10px] border border-dashed border-slate-300 bg-transparent px-5 py-2 text-center text-[15px] font-semibold text-teal-700 transition-[background,border-color] duration-[120ms] hover:border-teal-600 hover:bg-teal-50"
               onClick={openAddPlace}
             >
               ＋ Add a stop after
