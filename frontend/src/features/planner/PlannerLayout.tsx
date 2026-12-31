@@ -41,7 +41,7 @@ export function PlannerLayout({ timeline, map }: PlannerLayoutProps) {
                 className={
                   "flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-1 " +
                   (tab === t
-                    ? "border-teal-200 bg-gradient-to-b from-teal-100 to-teal-200/80 text-teal-900 shadow-sm"
+                    ? "border-teal bg-teal text-teal-foreground shadow-sm"
                     : "border-transparent text-slate-600 hover:bg-white/60")
                 }
                 onClick={() => setTab(t)}
