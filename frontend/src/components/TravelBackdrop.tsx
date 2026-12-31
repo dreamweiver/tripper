@@ -24,6 +24,23 @@ const ITEMS: { Icon: LucideIcon; position: string }[] = [
   { Icon: Bike, position: "left-[6%] bottom-[7%] h-14 w-14 -rotate-3 opacity-[0.15]" },
   { Icon: Map, position: "right-[34%] bottom-[22%] h-11 w-11 rotate-6 opacity-[0.13]" },
   { Icon: MapPin, position: "right-[7%] bottom-[7%] h-12 w-12 opacity-[0.15]" },
+  // Top row: only on wider screens, where the header area has free space.
+  {
+    Icon: Ship,
+    position: "hidden min-[900px]:block left-[10%] top-[6%] h-12 w-12 rotate-6 opacity-[0.14]",
+  },
+  {
+    Icon: Plane,
+    position: "hidden min-[900px]:block left-[38%] top-[4%] h-14 w-14 -rotate-12 opacity-[0.15]",
+  },
+  {
+    Icon: Compass,
+    position: "hidden min-[900px]:block right-[34%] top-[8%] h-11 w-11 rotate-12 opacity-[0.14]",
+  },
+  {
+    Icon: Bike,
+    position: "hidden min-[900px]:block right-[10%] top-[5%] h-14 w-14 -rotate-3 opacity-[0.15]",
+  },
 ];
 
 export function TravelBackdrop() {
