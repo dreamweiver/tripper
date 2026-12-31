@@ -14,10 +14,12 @@
     "check": "pnpm lint && pnpm format && pnpm typecheck && pnpm test",
     "test:ci": "pnpm -r --no-bail test:ci",
     "lint:ci": "eslint . -f json -o .ci/eslint.json",
-    "report:ci": "node scripts/ci-report.mjs"
+    "report:ci": "node scripts/ci-report.mjs",
+    "build:api": "node scripts/build-api.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^9.17.0",
+    "esbuild": "^0.28.2",
     "eslint": "^9.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.3",
