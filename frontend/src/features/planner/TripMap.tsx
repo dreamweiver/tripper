@@ -27,7 +27,7 @@ interface TripMapProps {
 function numberedIcon(n: number): L.DivIcon {
   return L.divIcon({
     className: "",
-    html: `<div style="width:26px;height:26px;border-radius:50%;background:#0d9488;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px #fff,0 1px 4px rgba(0,0,0,0.35)">${n}</div>`,
+    html: `<div style="width:26px;height:26px;border-radius:50%;background:#237a4b;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px #fff,0 1px 4px rgba(0,0,0,0.35)">${n}</div>`,
     iconSize: [26, 26],
     iconAnchor: [13, 13],
     popupAnchor: [0, -14],

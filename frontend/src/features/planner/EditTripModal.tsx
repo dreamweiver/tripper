@@ -132,7 +132,7 @@ export function EditTripModal({ trip, days, open, onClose, onSaved }: EditTripMo
             />
           </div>
           {rangeReady && (
-            <p className="text-center text-sm font-medium text-teal">
+            <p className="text-center text-sm font-medium text-teal-700">
               {newCount} {newCount === 1 ? "day" : "days"} selected
             </p>
           )}

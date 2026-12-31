@@ -38,7 +38,7 @@ export function TripCard({ trip, onDelete }: TripCardProps) {
             <p className="text-sm text-muted-foreground">
               {formatTripDates(trip.startDate, trip.endDate)}
             </p>
-            <span className="rounded-full bg-teal-muted px-2 py-0.5 text-xs font-semibold text-teal">
+            <span className="rounded-full bg-teal-muted px-2 py-0.5 text-xs font-semibold text-teal-800">
               {days} {days === 1 ? "day" : "days"}
             </span>
           </div>

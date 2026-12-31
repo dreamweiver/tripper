@@ -25,10 +25,10 @@ export const TripSummary = forwardRef<HTMLElement, TripSummaryProps>(function Tr
   const daysLabel = dayCount === 1 ? "1 day" : `${dayCount} days`;
 
   return (
-    <div className="sticky top-0 z-20 bg-background pb-3 pt-2 min-[900px]:pb-[18px] min-[900px]:pt-4">
+    <div className="sticky top-0 z-20 -mx-4 min-[480px]:-mx-7 min-[900px]:-mx-12">
       <section
         ref={ref}
-        className="relative isolate block min-h-[128px] min-[900px]:min-h-[200px] overflow-hidden rounded-2xl text-white shadow-[0_2px_10px_rgba(0,0,0,0.14)]"
+        className="relative isolate block min-h-[148px] min-[900px]:min-h-[220px] overflow-hidden text-white"
       >
         <img
           className="absolute inset-0 z-0 h-full w-full bg-slate-300 object-cover"
@@ -40,8 +40,12 @@ export const TripSummary = forwardRef<HTMLElement, TripSummaryProps>(function Tr
           className="absolute inset-0 z-[1] bg-gradient-to-b from-[rgba(15,23,42,0.15)] from-0% via-[rgba(15,23,42,0.32)] via-[42%] to-[rgba(15,23,42,0.78)] to-100%"
           aria-hidden="true"
         />
-        {menu && <div className="absolute right-3 top-3 z-[3]">{menu}</div>}
-        <div className="relative z-[2] flex min-h-[128px] flex-col gap-1.5 px-4 py-3 min-[900px]:min-h-[200px] min-[900px]:gap-2.5 min-[900px]:px-5 min-[900px]:py-[18px]">
+        {menu && (
+          <div className="absolute right-3 top-3 z-[3] min-[480px]:right-6 min-[900px]:right-10">
+            {menu}
+          </div>
+        )}
+        <div className="relative z-[2] flex min-h-[148px] flex-col gap-1.5 px-4 pb-8 pt-3 min-[480px]:px-7 min-[900px]:min-h-[220px] min-[900px]:gap-2.5 min-[900px]:px-12 min-[900px]:pb-9 min-[900px]:pt-[18px]">
           <h1 className="m-0 text-lg font-extrabold leading-[1.2] [text-shadow:0_1px_4px_rgba(0,0,0,0.45)] min-[900px]:text-2xl">
             {tripTitle(trip)}
           </h1>
@@ -78,6 +82,7 @@ export const TripSummary = forwardRef<HTMLElement, TripSummaryProps>(function Tr
           </div>
         </div>
       </section>
+      <div className="relative z-[4] -mt-5 h-5 rounded-t-3xl bg-background" aria-hidden="true" />
     </div>
   );
 });

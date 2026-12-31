@@ -17,10 +17,11 @@
   --muted-foreground: 215 16% 47%;
   --destructive: 0 72% 51%;
   --destructive-foreground: 0 0% 100%;
-  /* Range-calendar accent (Wanderlog-style teal): solid endpoints + light middle span. */
-  --accent-teal: 175 84% 22%;
-  --accent-teal-foreground: 0 0% 100%;
-  --accent-teal-muted: 174 55% 90%;
+  /* Brand green (#47b678): solid fills such as selected calendar dates. The foreground is a
+     dark green because white on this mid-tone green fails WCAG AA contrast. */
+  --accent-teal: 148 46% 49%;
+  --accent-teal-foreground: 148 70% 12%;
+  --accent-teal-muted: 148 50% 92%;
 }
 
 @media (prefers-reduced-motion: reduce) {

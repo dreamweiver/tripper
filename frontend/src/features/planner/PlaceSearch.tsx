@@ -85,7 +85,7 @@ export function PlaceSearch({
             <input
               type="search"
               aria-label="Search for a place"
-              className="min-w-0 flex-1 rounded-[10px] border border-[#d5d5d5] px-3 py-2.5 text-base outline-none focus:border-teal-600 focus:shadow-[0_0_0_3px_rgba(13,148,136,0.15)]"
+              className="min-w-0 flex-1 rounded-[10px] border border-[#d5d5d5] px-3 py-2.5 text-base outline-none focus:border-teal-600 focus:shadow-[0_0_0_3px_rgba(71,182,120,0.15)]"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search for a place"

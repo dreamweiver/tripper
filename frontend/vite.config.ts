@@ -19,7 +19,7 @@ export default defineConfig({
         name: "Tripper",
         short_name: "Tripper",
         description: "Mobile-first trip planner",
-        theme_color: "#0d9488",
+        theme_color: "#47b678",
         background_color: "#ffffff",
         display: "standalone",
         start_url: "/",

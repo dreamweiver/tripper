@@ -19,13 +19,13 @@ export function Logo({ size = 32, className, title = "Tripper" }: LogoProps) {
       aria-label={title}
       className={className}
     >
-      <rect x="2" y="2" width="92" height="92" rx="22" fill="#0d9488" />
+      <rect x="2" y="2" width="92" height="92" rx="22" fill="#47b678" />
       <path
         d="M48 18 C33 18 23 29 23 43 C23 60 48 80 48 80 C48 80 73 60 73 43 C73 29 63 18 48 18 Z"
         fill="#fff"
       />
-      <rect x="36" y="34" width="24" height="7" rx="2.5" fill="#0d9488" />
-      <rect x="44.5" y="34" width="7" height="22" rx="2.5" fill="#0d9488" />
+      <rect x="36" y="34" width="24" height="7" rx="2.5" fill="#47b678" />
+      <rect x="44.5" y="34" width="7" height="22" rx="2.5" fill="#47b678" />
     </svg>
   );
 }

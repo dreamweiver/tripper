@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from "react";
+import { CalendarDays, Map as MapIcon } from "lucide-react";
 
 interface PlannerLayoutProps {
   timeline: ReactNode;
@@ -14,41 +15,47 @@ export function PlannerLayout({ timeline, map }: PlannerLayoutProps) {
   const [tab, setTab] = useState<"timeline" | "map">("timeline");
   return (
     <div className="group flex h-full flex-col" data-active={tab}>
-      <div
-        className="flex gap-3 border-b border-slate-200 bg-slate-100 px-4 py-3 min-[480px]:gap-4 min-[480px]:px-5 min-[900px]:hidden"
-        role="tablist"
-        aria-label="Planner view"
-        onKeyDown={(e) => {
-          if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
-          const next = tab === "timeline" ? "map" : "timeline";
-          setTab(next);
-          document.getElementById(`planner-tab-${next}`)?.focus();
-        }}
-      >
-        {(["timeline", "map"] as const).map((t) => (
-          <button
-            key={t}
-            id={`planner-tab-${t}`}
-            type="button"
-            role="tab"
-            aria-selected={tab === t}
-            aria-controls={`planner-panel-${t}`}
-            tabIndex={tab === t ? 0 : -1}
-            className={
-              "flex-1 cursor-pointer rounded-md px-3 py-1 text-center text-xs font-bold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-2 " +
-              (tab === t
-                ? "translate-y-px bg-teal-700 text-white shadow-[inset_0_1px_3px_rgba(0,0,0,0.25)]"
-                : "bg-white text-slate-700 shadow-[0_2px_0_#cbd5e1,0_3px_5px_rgba(0,0,0,0.15)] hover:-translate-y-px hover:shadow-[0_3px_0_#cbd5e1,0_4px_6px_rgba(0,0,0,0.18)] active:translate-y-px active:shadow-[0_1px_0_#cbd5e1]")
-            }
-            onClick={() => setTab(t)}
-          >
-            {t === "timeline" ? "Timeline" : "Map"}
-          </button>
-        ))}
+      <div className="px-4 py-2 min-[480px]:px-5 min-[900px]:hidden">
+        <div
+          className="flex gap-1 rounded-2xl border border-white/70 bg-white/50 p-1 shadow-sm backdrop-blur-md"
+          role="tablist"
+          aria-label="Planner view"
+          onKeyDown={(e) => {
+            if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+            const next = tab === "timeline" ? "map" : "timeline";
+            setTab(next);
+            document.getElementById(`planner-tab-${next}`)?.focus();
+          }}
+        >
+          {(["timeline", "map"] as const).map((t) => {
+            const Icon = t === "timeline" ? CalendarDays : MapIcon;
+            return (
+              <button
+                key={t}
+                id={`planner-tab-${t}`}
+                type="button"
+                role="tab"
+                aria-selected={tab === t}
+                aria-controls={`planner-panel-${t}`}
+                tabIndex={tab === t ? 0 : -1}
+                className={
+                  "flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-1 " +
+                  (tab === t
+                    ? "border-teal-200 bg-gradient-to-b from-teal-100 to-teal-200/80 text-teal-900 shadow-sm"
+                    : "border-transparent text-slate-600 hover:bg-white/60")
+                }
+                onClick={() => setTab(t)}
+              >
+                <Icon className="h-4 w-4" aria-hidden="true" />
+                {t === "timeline" ? "Timeline" : "Map"}
+              </button>
+            );
+          })}
+        </div>
       </div>
       <div className="flex min-h-0 flex-1">
         <div
-          className="flex-[1.2] overflow-auto px-4 pb-5 pt-0 group-data-[active=map]:hidden min-[480px]:px-7 min-[900px]:px-12 min-[900px]:pb-7 min-[900px]:group-data-[active=map]:block"
+          className="flex-[1.2] overflow-auto bg-background px-4 pb-5 pt-0 group-data-[active=map]:hidden min-[480px]:px-7 min-[900px]:px-12 min-[900px]:pb-7 min-[900px]:group-data-[active=map]:block"
           id="planner-panel-timeline"
           role="tabpanel"
           aria-label="Timeline"
