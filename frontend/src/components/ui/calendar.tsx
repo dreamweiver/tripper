@@ -32,7 +32,7 @@ export function Calendar({
         day: "h-9 w-9 p-0 text-center text-sm",
         day_button:
           "inline-flex h-9 w-9 items-center justify-center rounded-md hover:bg-secondary aria-selected:opacity-100",
-        today: "font-semibold text-teal",
+        today: "font-semibold text-teal-700",
         outside: "text-muted-foreground opacity-50",
         disabled: "text-muted-foreground opacity-40 pointer-events-none",
         range_start:

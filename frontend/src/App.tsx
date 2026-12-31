@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AppHeader } from "./components/AppHeader";
 import { AppFooter } from "./components/AppFooter";
+import { TravelBackdrop } from "./components/TravelBackdrop";
 import { TripListScreen } from "./features/trips/TripListScreen";
 
 const PlannerScreen = lazy(() =>
@@ -11,7 +12,8 @@ const PlannerScreen = lazy(() =>
 export default function App() {
   return (
     <BrowserRouter>
-      <div className="flex h-full flex-col print:block print:h-auto">
+      <div className="relative isolate flex h-full flex-col bg-gradient-to-br from-[#f1ead3] via-[#eaeedd] to-[#cbe8d7] print:block print:h-auto print:bg-none">
+        <TravelBackdrop />
         <a
           href="#main"
           className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[2000] focus:rounded-md focus:bg-foreground focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-background"

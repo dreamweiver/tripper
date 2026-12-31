@@ -80,3 +80,68 @@ jobs:
             } else {
               await github.rest.issues.createComment({ owner, repo, issue_number, body });
             }
+
+  # Vercel's GitHub integration reports the deployment as a commit status / check run
+  # named "Vercel". Wait for it so the final summary reflects the deployment too.
+  deployment:
+    name: Vercel deployment
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      checks: read
+      statuses: read
+    steps:
+      - name: Wait for Vercel deployment
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const ref = context.payload.pull_request?.head.sha ?? context.sha;
+            const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+            const isVercel = (name) => /^vercel$/i.test(name);
+
+            async function vercelState() {
+              const { data: runs } = await github.rest.checks.listForRef({ owner, repo, ref, per_page: 100 });
+              const run = runs.check_runs.find((c) => isVercel(c.name));
+              if (run) {
+                if (run.status !== 'completed') return { state: 'pending', url: run.html_url };
+                return { state: run.conclusion === 'success' ? 'success' : 'failure', url: run.html_url };
+              }
+              const { data: combined } = await github.rest.repos.getCombinedStatusForRef({ owner, repo, ref, per_page: 100 });
+              const status = combined.statuses.find((s) => isVercel(s.context));
+              if (status) return { state: status.state, url: status.target_url };
+              return { state: 'missing' };
+            }
+
+            const deadline = Date.now() + 12 * 60 * 1000;
+            let result = await vercelState();
+            while (['pending', 'missing'].includes(result.state) && Date.now() < deadline) {
+              await sleep(15000);
+              result = await vercelState();
+            }
+
+            const line = `Vercel deployment: **${result.state}**${result.url ? ` — ${result.url}` : ''}`;
+            await core.summary.addRaw(line).write();
+            if (result.state !== 'success') core.setFailed(line);
+
+  # Single required check that collates the state of every build and the deployment.
+  summary:
+    name: CI summary
+    if: always()
+    needs: [check, deployment]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Collate results
+        env:
+          CHECK: ${{ needs.check.result }}
+          DEPLOYMENT: ${{ needs.deployment.result }}
+        run: |
+          {
+            echo "### CI summary"
+            echo "| Stage | Result |"
+            echo "|---|---|"
+            echo "| Lint, typecheck, test & build | $CHECK |"
+            echo "| Vercel deployment | $DEPLOYMENT |"
+          } >> "$GITHUB_STEP_SUMMARY"
+          [ "$CHECK" = success ] && [ "$DEPLOYMENT" = success ]

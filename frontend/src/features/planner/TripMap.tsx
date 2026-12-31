@@ -21,13 +21,14 @@ interface TripMapProps {
   destination: string; // fallback centre when the open day has no plotted stops
 }
 
-// Teal numbered pin drawn as inline HTML so it matches the timeline spine
+// Base-green (#47b678) numbered pin drawn as inline HTML so it matches the timeline spine
 // markers and sidesteps Leaflet's default-icon asset paths (which break under
 // bundlers). Anchored at its centre.
+// Marker fill is the app BASE brand green (#47b678) with dark green text for AA contrast.
 function numberedIcon(n: number): L.DivIcon {
   return L.divIcon({
     className: "",
-    html: `<div style="width:26px;height:26px;border-radius:50%;background:#0d9488;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px #fff,0 1px 4px rgba(0,0,0,0.35)">${n}</div>`,
+    html: `<div style="width:26px;height:26px;border-radius:50%;background:#47b678;color:#0a3a1e;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px #fff,0 1px 4px rgba(0,0,0,0.35)">${n}</div>`,
     iconSize: [26, 26],
     iconAnchor: [13, 13],
     popupAnchor: [0, -14],

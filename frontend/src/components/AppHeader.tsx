@@ -11,7 +11,7 @@ export function AppHeader() {
       </Link>
       <Link
         to="/"
-        className="inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm font-medium transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="inline-flex h-9 items-center gap-2 rounded-md px-3 text-sm font-medium transition-colors hover:bg-teal hover:text-teal-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
         <Home size={16} aria-hidden="true" />
         Home

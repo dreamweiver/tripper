@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { ConfirmDialog } from "../../components/ConfirmDialog";
 import type { DecoratedEvent } from "./hooks/usePlannerEvents";
 import { useTripStore } from "../../stores/tripStore";
 import { PlaceImage } from "./PlaceImage";
@@ -17,6 +19,7 @@ interface EventCardProps {
 export function EventCard({ event, onEditNotes, onRemove }: EventCardProps) {
   const setEventImage = useTripStore((s) => s.setEventImage);
   const setEventDescription = useTripStore((s) => s.setEventDescription);
+  const [confirming, setConfirming] = useState(false);
   const label = categoryLabel(event.category);
   const description = usePlaceDescription(event.title, event.description, (text) =>
     setEventDescription(event.id, text),
@@ -27,7 +30,7 @@ export function EventCard({ event, onEditNotes, onRemove }: EventCardProps) {
         type="button"
         className="absolute right-1.5 top-1.5 z-[2] flex h-6 w-6 flex-none cursor-pointer items-center justify-center rounded-full border-none bg-white/85 text-xl leading-none text-slate-400 hover:bg-slate-100 hover:text-slate-700"
         aria-label={`Remove ${event.title}`}
-        onClick={() => onRemove(event.id)}
+        onClick={() => setConfirming(true)}
       >
         ×
       </button>
@@ -88,6 +91,17 @@ export function EventCard({ event, onEditNotes, onRemove }: EventCardProps) {
         category={event.category}
         className="order-2 mt-[22px] h-20 w-20 flex-none sm:h-[104px] sm:w-[104px] rounded-[10px] bg-slate-100 object-cover"
         onResolved={(url) => setEventImage(event.id, url)}
+      />
+      <ConfirmDialog
+        open={confirming}
+        title="Remove this place?"
+        description={`"${event.title}" will be removed from your itinerary.`}
+        confirmLabel="Remove"
+        onCancel={() => setConfirming(false)}
+        onConfirm={() => {
+          setConfirming(false);
+          onRemove(event.id);
+        }}
       />
     </div>
   );

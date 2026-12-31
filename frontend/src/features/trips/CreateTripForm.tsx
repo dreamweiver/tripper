@@ -168,7 +168,7 @@ export function CreateTripForm({ onSubmit }: CreateTripFormProps) {
           />
         </div>
         {dayCount !== undefined && (
-          <p className="text-center text-sm font-medium text-teal">
+          <p className="text-center text-sm font-medium text-teal-700">
             {dayCount} {dayCount === 1 ? "day" : "days"} selected
           </p>
         )}

@@ -10,7 +10,7 @@ export function Spinner({ label }: SpinnerProps) {
       aria-live="polite"
     >
       <span
-        className="h-[34px] w-[34px] animate-spin rounded-full border-[3px] border-slate-200 border-t-teal-600"
+        className="h-[34px] w-[34px] animate-spin rounded-full border-[3px] border-slate-200 border-t-teal"
         aria-hidden="true"
       />
       {label && <span>{label}</span>}

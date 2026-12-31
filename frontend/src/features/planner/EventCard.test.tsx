@@ -67,3 +67,12 @@ test("persists a resolved image to the event so it is not re-fetched", async () 
     expect(found?.imageUrl).toBe("https://img/eiffel.jpg");
   });
 });
+
+test("asks for confirmation before removing a place", async () => {
+  const onRemove = jest.fn();
+  render(<EventCard event={base} onEditNotes={() => {}} onRemove={onRemove} />);
+  await userEvent.click(screen.getByRole("button", { name: /^remove /i }));
+  expect(onRemove).not.toHaveBeenCalled();
+  await userEvent.click(screen.getByRole("button", { name: "Remove" }));
+  expect(onRemove).toHaveBeenCalledWith(base.id);
+});
