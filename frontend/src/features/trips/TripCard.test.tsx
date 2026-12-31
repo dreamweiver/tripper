@@ -90,11 +90,21 @@ describe("TripCard", () => {
     });
   });
 
-  it("calls onDelete with the trip id", async () => {
+  it("asks for confirmation before calling onDelete", async () => {
     const onDelete = jest.fn();
     renderCard(<TripCard trip={base} onDelete={onDelete} />);
     await userEvent.click(screen.getByRole("button", { name: /delete/i }));
+    expect(onDelete).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "Delete trip" }));
     expect(onDelete).toHaveBeenCalledWith("t1");
+  });
+
+  it("does not delete when the confirmation is cancelled", async () => {
+    const onDelete = jest.fn();
+    renderCard(<TripCard trip={base} onDelete={onDelete} />);
+    await userEvent.click(screen.getByRole("button", { name: /delete/i }));
+    await userEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(onDelete).not.toHaveBeenCalled();
   });
 });
 

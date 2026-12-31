@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { Trash2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { tripTitle, tripDayCount, type Trip } from "@tripper/shared";
 import { Button } from "../../components/ui/button";
+import { ConfirmDialog } from "../../components/ConfirmDialog";
 import { formatTripDates } from "./formatTripDates";
 import { useDestinationImage } from "./useDestinationImage";
 import genericTrip from "../../assets/generic-trip.svg";
@@ -15,6 +17,7 @@ export function TripCard({ trip, onDelete }: TripCardProps) {
   const days = tripDayCount(trip.startDate, trip.endDate);
   const image = useDestinationImage(trip);
   const title = tripTitle(trip);
+  const [confirming, setConfirming] = useState(false);
 
   return (
     <article className="flex items-start justify-between gap-3 rounded-lg border bg-background p-4">
@@ -48,10 +51,21 @@ export function TripCard({ trip, onDelete }: TripCardProps) {
         variant="ghost"
         size="icon"
         aria-label={`Delete ${title}`}
-        onClick={() => onDelete(trip.id)}
+        onClick={() => setConfirming(true)}
       >
         <Trash2 className="h-4 w-4" />
       </Button>
+      <ConfirmDialog
+        open={confirming}
+        title="Delete this trip?"
+        description={`"${title}" and its entire itinerary will be permanently deleted.`}
+        confirmLabel="Delete trip"
+        onCancel={() => setConfirming(false)}
+        onConfirm={() => {
+          setConfirming(false);
+          onDelete(trip.id);
+        }}
+      />
     </article>
   );
 }
