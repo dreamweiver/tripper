@@ -15,7 +15,8 @@
     "test:ci": "pnpm -r --no-bail test:ci",
     "lint:ci": "eslint . -f json -o .ci/eslint.json",
     "report:ci": "node scripts/ci-report.mjs",
-    "build:api": "node scripts/build-api.mjs"
+    "build:api": "node scripts/build-api.mjs",
+    "migrate": "pnpm --filter @tripper/backend migrate"
   },
   "devDependencies": {
     "@eslint/js": "^9.17.0",

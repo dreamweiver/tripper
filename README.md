@@ -48,6 +48,19 @@ The frontend dev server proxies `/api` to the backend.
 
 Sign-in is handled by [Clerk](https://clerk.com), so you log in with your own personal account and Tripper never sees or stores your password. Copy `frontend/.env.example` to `frontend/.env.local` and set `VITE_CLERK_PUBLISHABLE_KEY` (the publishable key from the Clerk dashboard) to enable it; when it is unset the app runs without authentication. On Vercel, add the same variable under Project Settings → Environment Variables and redeploy.
 
+### Trip sync and database migrations
+
+Signed-in trips are synced to a [Neon](https://neon.com) Postgres database, with local storage acting as a cache. The backend needs `DATABASE_URL` (Neon connection string) and `CLERK_SECRET_KEY`; for local work put them in `backend/.env.local`, and on Vercel add them as secret variables.
+
+Apply schema changes (`backend/migrations/*.sql`, applied in order and tracked in `schema_migrations`) with:
+
+```bash
+pnpm migrate                                  # uses DATABASE_URL from backend/.env.local
+DATABASE_URL='<connection string>' pnpm migrate   # target another branch, e.g. production
+```
+
+Re-running is safe; already-applied files are skipped. To change the schema, add a new numbered file such as `002_*.sql` and run the command against each database.
+
 ## Quality gate (run before every commit)
 
 ```bash
