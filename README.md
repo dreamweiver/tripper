@@ -6,13 +6,14 @@ Mobile-first trip planner — build day-by-day itineraries with travel times, op
 
 ## Features
 
+- **Personal sign-in** — access is protected by a personal account (Google, GitHub, Apple or email) managed by [Clerk](https://clerk.com); the sign-in screen is shown before any trip is visible.
 - **Trips** — create trips with destination search, dates and a destination photo; edit or delete them; data is stored locally in the browser.
 - **Day-by-day itinerary** — add places between stops via the connector "+" button (always visible on touch devices, revealed on hover/focus on desktop), add notes, and jump to a day (scrolls just below the sticky header).
 - **Travel times** — walking, cycling and driving estimates between stops (OSRM), with a per-leg travel-mode picker.
 - **Opening-hours checks** — warns when a stop is planned outside its opening hours.
 - **Meal placeholders & nearby suggestions** — breakfast/lunch/dinner anchors and nearby places from OpenStreetMap (Overpass).
 - **Map view** — all stops on an interactive map with popups; planner tabs switch between list and map.
-- **Export & share** — export the itinerary as PDF or share it by email.
+- **Print, export & share** — print the itinerary (or save it as PDF) from the browser to keep a copy for offline use, or share it by email. Live data such as travel times, opening hours and maps needs an internet connection.
 - **PWA** — installable and works well on small screens.
 - **Responsive, mobile-first UI** — Tailwind CSS utilities; compact header on small screens.
 - **Accessible** — skip link, landmarks, labelled tabs and dialogs (Radix), contrast-checked colours, per-screen document titles, reduced-motion support.
@@ -42,6 +43,10 @@ pnpm --filter @tripper/backend dev    # http://localhost:3001
 ```
 
 The frontend dev server proxies `/api` to the backend.
+
+### Sign-in (optional)
+
+Sign-in is handled by [Clerk](https://clerk.com), so you log in with your own personal account and Tripper never sees or stores your password. Copy `frontend/.env.example` to `frontend/.env.local` and set `VITE_CLERK_PUBLISHABLE_KEY` (the publishable key from the Clerk dashboard) to enable it; when it is unset the app runs without authentication. On Vercel, add the same variable under Project Settings → Environment Variables and redeploy.
 
 ## Quality gate (run before every commit)
 
