@@ -2,7 +2,7 @@
 
 Mobile-first trip planner — build day-by-day itineraries with travel times, opening-hours checks, meal placeholders, nearby suggestions, and a map view. Built on OpenStreetMap, no API keys required.
 
-**Live demo:** https://tripper-rho.vercel.app
+**Live demo:** https://tripper-rho.vercel.app (deployed on Vercel)
 
 ## Features
 
@@ -22,7 +22,6 @@ Mobile-first trip planner — build day-by-day itineraries with travel times, op
 - `frontend/` — Vite + React 19 PWA (Tailwind CSS)
 - `backend/` — Express 5 API (search, destinations, nearby, route; Nominatim, Photon, Overpass and OSRM providers)
 - `shared/` — shared TypeScript types and travel helpers (`@tripper/shared`)
-- `api/index.js` + `vercel.json` — bundled Vercel function and routing (`scripts/build-api.mjs`)
 
 ## Prerequisites
 
@@ -61,14 +60,6 @@ pnpm run test:ci     # tests with coverage, writes .ci/*.json
 pnpm run lint:ci     # eslint JSON report
 pnpm run report:ci   # builds .ci/report.md
 ```
-
-## Deploying to Vercel
-
-The web app and API deploy together as a single Vercel project:
-
-1. Import the repository in Vercel (framework preset: **Other**; root directory: repository root).
-2. The settings in `vercel.json` are used as-is: `pnpm install --frozen-lockfile`, build `pnpm run build:api && pnpm --filter @tripper/frontend build`, output `frontend/dist`.
-3. `/api/*` is served by `api/index.js` (the Express app, bundled with esbuild by `pnpm run build:api` — commit the regenerated file when backend code changes) and everything else falls back to the SPA, so no environment variables are needed.
 
 ## Tech stack
 
