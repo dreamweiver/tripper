@@ -20,6 +20,7 @@ jest.mock("@clerk/react", () => ({
   ClerkProvider: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   Show: ({ when, children }: { when: string; children: React.ReactNode }) =>
     (when === "signed-in") === mockClerk.signedIn ? <>{children}</> : null,
+  useAuth: () => ({ userId: "user_1", getToken: async () => null }),
   UserButton: () => <div data-testid="user-button" />,
   SignInButton: ({ children }: { children: React.ReactNode }) => <>{children}</>,
   SignUpButton: ({ children }: { children: React.ReactNode }) => <>{children}</>,

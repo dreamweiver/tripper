@@ -7,11 +7,14 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
     "start": "node dist/index.js",
+    "migrate": "tsx scripts/migrate.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
     "test:ci": "node --experimental-vm-modules node_modules/jest/bin/jest.js --coverage --json --outputFile=../.ci/backend-tests.json"
   },
   "dependencies": {
+    "@clerk/backend": "^3.41.0",
+    "@neondatabase/serverless": "^1.2.2",
     "@tripper/shared": "workspace:*",
     "express": "^5.0.1"
   },

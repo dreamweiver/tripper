@@ -6,6 +6,7 @@ import { AppFooter } from "./components/AppFooter";
 import { TravelBackdrop } from "./components/TravelBackdrop";
 import { TripListScreen } from "./features/trips/TripListScreen";
 import { LoginScreen } from "./features/auth/LoginScreen";
+import { useTripSync } from "./features/sync/useTripSync";
 
 const PlannerScreen = lazy(() =>
   import("./features/planner/PlannerScreen").then((m) => ({ default: m.PlannerScreen })),
@@ -14,6 +15,11 @@ const PlannerScreen = lazy(() =>
 interface AppProps {
   // When set, the app requires a Clerk sign-in; otherwise it runs without authentication.
   clerkPublishableKey?: string;
+}
+
+function SyncedShell({ userMenu }: { userMenu: ReactNode }) {
+  useTripSync();
+  return <Shell userMenu={userMenu} />;
 }
 
 function Shell({ userMenu }: { userMenu?: ReactNode }) {
@@ -55,7 +61,7 @@ export default function App({ clerkPublishableKey }: AppProps) {
         <LoginScreen />
       </Show>
       <Show when="signed-in">
-        <Shell userMenu={<UserButton />} />
+        <SyncedShell userMenu={<UserButton />} />
       </Show>
     </ClerkProvider>
   ) : (
