@@ -61,7 +61,7 @@ export function NotesModal({ title, notes, open, onSave, onClose }: NotesModalPr
             <button
               type="button"
               onClick={handleSave}
-              className="rounded-md bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800"
+              className="rounded-md bg-teal px-4 py-2 text-sm font-semibold text-teal-foreground hover:bg-teal-400"
             >
               Save
             </button>

@@ -45,7 +45,7 @@ const GROUPS: { match: string[]; style: CategoryStyle }[] = [
   },
 ];
 
-const DEFAULT: CategoryStyle = { glyph: "📍", label: "Place", bg: "#14b8a6" };
+const DEFAULT: CategoryStyle = { glyph: "📍", label: "Place", bg: "#47b678" };
 
 function styleFor(category?: string): CategoryStyle {
   const c = (category ?? "").toLowerCase();
